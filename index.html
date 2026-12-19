@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PEC.FM — pecA</title>
+    <meta
+      name="description"
+      content="A personal frequency for pecA. Move the pointer, click the static, and tune in."
+    />
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="chrome.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#hero" aria-label="pecA home">
+        <img class="brand-logo" src="PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav data-home-sections>
+        <a href="#signal">Signal</a>
+        <a href="#lab">Lab</a>
+        <a href="#transmit">Transmit</a>
+        <a href="tools/">Tools</a>
+        <a href="apps/">Games</a>
+      </nav>
+      <div class="live">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>ON AIR</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="hero">
+        <p class="kicker">personal frequency · est. 2018</p>
+        <div class="hero-lockup">
+          <img class="hero-logo" src="PEC_Logo.png" alt="pecA logo" width="220" height="252" />
+          <h1 class="hero-title" id="hero-title" aria-label="pecA">
+            <span class="line" data-line="pecA">pecA</span>
+          </h1>
+        </div>
+        <p class="hero-sub">
+          This page is alive. Move through the static, click to send a ripple,
+          and stay long enough for the colors to change their minds.
+        </p>
+        <p class="disco-flag" id="disco-flag" hidden>DISCO MODE · type funk again to cool down</p>
+        <div class="hero-actions">
+          <a class="btn btn-hot" href="#lab">Enter the lab</a>
+          <button class="btn btn-ghost" type="button" id="sound-toggle">
+            Enable sound
+          </button>
+        </div>
+        <p class="hint">
+          secret: type <kbd>F</kbd><kbd>U</kbd><kbd>N</kbd><kbd>K</kbd>
+        </p>
+      </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>STILL TUNING</span>
+          <span>✦</span>
+          <span>NO FILLER</span>
+          <span>✦</span>
+          <span>MOVE THE POINTER</span>
+          <span>✦</span>
+          <span>CLICK THE STATIC</span>
+          <span>✦</span>
+          <span>PEC.FM</span>
+          <span>✦</span>
+          <span>STILL TUNING</span>
+          <span>✦</span>
+          <span>NO FILLER</span>
+          <span>✦</span>
+          <span>MOVE THE POINTER</span>
+          <span>✦</span>
+          <span>CLICK THE STATIC</span>
+          <span>✦</span>
+          <span>PEC.FM</span>
+          <span>✦</span>
+        </div>
+      </div>
+
+      <section class="panel" id="signal">
+        <div class="panel-head">
+          <p class="kicker">88.1 · identity</p>
+          <h2>A blank slate with a loud personality.</h2>
+        </div>
+        <div class="signal-grid">
+          <article class="card">
+            <p class="card-label">who</p>
+            <h3>pecA</h3>
+            <p>
+              The GitHub account has been humming since 2018. The biography is
+              still being written. Until then, this frequency carries the name,
+              the year, and a refusal to sound like everybody else.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-label">what this is</p>
+            <h3>A living poster</h3>
+            <p>
+              Part landing page, part toy. The weather behind the type never
+              sits still. The letters lean toward your cursor. The lab is a
+              small instrument. Nothing here pretends to be a résumé.
+            </p>
+          </article>
+          <article class="card">
+            <p class="card-label">how to listen</p>
+            <h3>Use your hands</h3>
+            <p>
+              Pointer bends the field. Click punches a hole in it. Scroll
+              changes the weather. Keys <kbd>1</kbd>–<kbd>8</kbd> play the pads
+              once sound is on. <kbd>M</kbd> mutes.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel lab" id="lab">
+        <div class="panel-head">
+          <p class="kicker">94.7 · the lab</p>
+          <h2>Play with the signal.</h2>
+        </div>
+
+        <div class="lab-grid">
+          <div class="mixer">
+            <label>
+              <span>Hue</span>
+              <input id="hue" type="range" min="0" max="100" value="8" />
+            </label>
+            <label>
+              <span>Chaos</span>
+              <input id="chaos" type="range" min="0" max="100" value="42" />
+            </label>
+            <label>
+              <span>Warp</span>
+              <input id="warp" type="range" min="0" max="100" value="55" />
+            </label>
+            <label>
+              <span>Glow</span>
+              <input id="glow" type="range" min="0" max="100" value="62" />
+            </label>
+            <button class="btn btn-ghost" type="button" id="reset-mix">
+              Reset mix
+            </button>
+          </div>
+
+          <div class="pads" id="pads" role="group" aria-label="Sound pads">
+            <button type="button" data-note="0">C</button>
+            <button type="button" data-note="1">D</button>
+            <button type="button" data-note="2">E</button>
+            <button type="button" data-note="3">G</button>
+            <button type="button" data-note="4">A</button>
+            <button type="button" data-note="5">C</button>
+            <button type="button" data-note="6">D</button>
+            <button type="button" data-note="7">E</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel transmit" id="transmit">
+        <div class="panel-head">
+          <p class="kicker">101.3 · transmit</p>
+          <h2>Send a signal back.</h2>
+        </div>
+        <p class="transmit-copy">
+          The public door is GitHub. If you arrived here by accident, stay for
+          the colors. If you arrived on purpose, you already know where to knock.
+        </p>
+        <div class="hero-actions">
+          <a
+            class="btn btn-hot"
+            href="https://github.com/PaulECordeiro"
+            rel="noreferrer"
+            >GitHub</a
+          >
+          <a class="btn btn-ghost" href="#hero">Back to the top</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="tools/">Tools</a> · <a href="apps/">Games</a> · <span id="coords">x 0.00 · y 0.00</span></p>
+    </footer>
+
+    <script src="nav.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

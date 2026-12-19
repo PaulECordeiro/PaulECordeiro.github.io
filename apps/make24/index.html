@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Make 24</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=9" />
+    <link rel="stylesheet" href="../../chrome.css" />
+  </head>
+  <body class="has-site-chrome">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../../index.html">Home</a>
+        <a href="../../tools/">Tools</a>
+        <a href="../">Games</a>
+      </nav>
+    </header>
+    <div class="felt">
+      <div class="felt-shine" aria-hidden="true"></div>
+
+      <main class="table">
+        <div class="layout">
+          <aside class="sidebar" aria-label="Instructions and controls">
+            <header class="brand">
+              <p class="brand-mark">Make 24</p>
+              <p class="brand-tag">
+                Four cards. One target. Every combination.
+              </p>
+            </header>
+
+            <section class="controls" aria-label="Game controls">
+              <button id="btn-start" class="btn btn--primary" type="button">
+                Start
+              </button>
+              <button id="btn-deal" class="btn" type="button" disabled>
+                Deal
+              </button>
+              <button id="btn-possible" class="btn" type="button" disabled>
+                Possible?
+              </button>
+              <button id="btn-solve" class="btn" type="button" disabled>
+                Solve
+              </button>
+            </section>
+
+            <section class="hand-meta" aria-label="Hand status">
+              <p id="status" class="status" aria-live="polite">
+                Press Start to shuffle a deck, or enter a custom puzzle below.
+              </p>
+              <p id="deck-meta" class="deck-meta" hidden></p>
+            </section>
+
+            <section
+              id="puzzle-panel"
+              class="puzzle-panel"
+              aria-label="Custom puzzle"
+            >
+              <label class="puzzle-label" for="puzzle-input">
+                Custom puzzle
+                <span class="puzzle-hint">four values: 2–10, A, J, Q, K</span>
+              </label>
+              <form id="puzzle-form" class="puzzle-row" action="#">
+                <input
+                  id="puzzle-input"
+                  class="puzzle-input"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 8, 8, 3, 3"
+                />
+                <button id="btn-set-puzzle" class="btn" type="submit">
+                  Set puzzle
+                </button>
+              </form>
+              <p id="puzzle-error" class="puzzle-error" role="alert" hidden></p>
+            </section>
+
+            <section
+              id="result"
+              class="result"
+              aria-live="polite"
+              hidden
+            ></section>
+          </aside>
+
+          <section class="hand" aria-label="Current hand">
+            <div id="cards" class="cards" role="list">
+              <div class="card card--empty" role="listitem" aria-hidden="true"></div>
+              <div class="card card--empty" role="listitem" aria-hidden="true"></div>
+              <div class="card card--empty" role="listitem" aria-hidden="true"></div>
+              <div class="card card--empty" role="listitem" aria-hidden="true"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="solver.js?v=4"></script>
+    <script src="game.js?v=4"></script>
+    <script src="../../nav.js"></script>
+  </body>
+</html>

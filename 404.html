@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dead air — PEC.FM</title>
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="chrome.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="dead-air">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="pecA home">
+        <img class="brand-logo" src="PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="index.html">Home</a>
+        <a href="tools/">Tools</a>
+        <a href="apps/">Games</a>
+      </nav>
+    </header>
+    <main class="hero">
+      <img class="hero-logo" src="PEC_Logo.png" alt="pecA logo" width="120" height="138" />
+      <p class="kicker">404 · dead air</p>
+      <h1 class="hero-title">
+        <span class="line">THIS</span>
+        <span class="line italic">frequency</span>
+        <span class="line">IS GONE</span>
+      </h1>
+      <p class="hero-sub">The station you asked for is not broadcasting.</p>
+      <div class="hero-actions">
+        <a class="btn btn-hot" href="/">Return to PEC.FM</a>
+      </div>
+    </main>
+    <script src="nav.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
