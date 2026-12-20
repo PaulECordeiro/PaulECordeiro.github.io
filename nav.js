@@ -150,6 +150,8 @@
       nav.append(group);
     });
 
+    nav.append(link("rk/", "RK", isCurrent("rk/") || isCurrent("rk/index.html")));
+
     bindMenus(nav);
   }
 
