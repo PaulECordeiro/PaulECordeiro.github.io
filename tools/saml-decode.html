@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAML — PEC.FM</title>
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <style>
+      :root {
+        --ink: #0c1f1a;
+        --ink-soft: #2a4a40;
+        --paper: #e8f2ed;
+        --accent: #0d8f6f;
+        --accent-deep: #06634c;
+        --line: #c5d4cc;
+        --surface: rgba(255, 255, 255, 0.78);
+        --danger: #8a2f1f;
+        --danger-bg: #fde8e8;
+        --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+        --sans: "DM Sans", system-ui, sans-serif;
+        --radius: 6px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: var(--paper);
+        line-height: 1.4;
+      }
+
+      .atmosphere {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(ellipse 90% 60% at 10% -10%, rgba(13, 143, 111, 0.2), transparent 55%),
+          radial-gradient(ellipse 70% 50% at 100% 15%, rgba(6, 99, 76, 0.12), transparent 50%),
+          linear-gradient(165deg, #f3faf6 0%, #dceee5 45%, #c5ddd2 100%);
+      }
+
+      .content {
+        width: min(960px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+      }
+
+      .panel__header {
+        margin-bottom: 1.15rem;
+      }
+
+      .panel__title {
+        margin: 0 0 0.3rem;
+        font-size: clamp(1.55rem, 4vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        color: var(--accent-deep);
+        line-height: 1.1;
+      }
+
+      .panel__lede {
+        margin: 0;
+        max-width: 48ch;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+      }
+
+      .field {
+        display: grid;
+        gap: 0.25rem;
+      }
+
+      .field__label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .saml-form {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      textarea {
+        width: 100%;
+        padding: 0.55rem 0.75rem;
+        font-family: var(--mono);
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.8);
+        border: 1.5px solid color-mix(in srgb, var(--accent-deep) 28%, transparent);
+        border-radius: var(--radius);
+        outline: none;
+      }
+
+      textarea:focus {
+        border-color: var(--accent);
+        background: #fff;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+
+      .btn {
+        appearance: none;
+        margin: 0;
+        padding: 0.55rem 1.1rem;
+        font-family: var(--sans);
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--accent-deep);
+        border: 1px solid var(--accent-deep);
+        border-radius: var(--radius);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+
+      .btn:hover {
+        background: var(--accent);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .btn--ghost {
+        color: var(--ink-soft);
+        background: transparent;
+        border-color: var(--line);
+      }
+
+      .btn--ghost:hover {
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .actions {
+        display: flex;
+        gap: 0.65rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: #fff;
+      }
+
+      #panel-saml .saml-form {
+        padding: 1.15rem 1.25rem 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      #panel-saml textarea {
+        min-height: 10rem;
+        resize: vertical;
+        line-height: 1.5;
+        font-size: 0.82rem;
+      }
+
+      #panel-saml .saml-error {
+        margin: 1rem 0 0;
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius);
+        background: var(--danger-bg);
+        color: var(--danger);
+        font-size: 0.92rem;
+      }
+
+      #panel-saml .saml-results {
+        margin-top: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      #panel-saml .section-block h2 {
+        margin: 0 0 0.65rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      #panel-saml .cert-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      #panel-saml .cert-panel:last-child {
+        margin-bottom: 0;
+      }
+
+      #panel-saml .cert-panel h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent-deep);
+      }
+
+      #panel-saml .cert-panel h4 {
+        margin: 0.35rem 0 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+
+      #panel-saml table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      #panel-saml th,
+      #panel-saml td {
+        padding: 0.65rem 0.85rem;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+      }
+
+      #panel-saml th {
+        background: #e8f1ed;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      #panel-saml tbody tr:nth-child(even) {
+        background: #f4faf7;
+      }
+
+      #panel-saml tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      #panel-saml td:first-child {
+        font-weight: 500;
+        white-space: nowrap;
+        max-width: 40%;
+        color: var(--accent-deep);
+      }
+
+      #panel-saml td:last-child {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        word-break: break-word;
+      }
+
+      #panel-saml .xml-block {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 0.75rem 1rem;
+      }
+
+      #panel-saml .xml-block summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+
+      #panel-saml .xml-block pre {
+        margin: 0.85rem 0 0;
+        padding: 1rem;
+        overflow-x: auto;
+        border-radius: 6px;
+        background: #0f1c18;
+        color: #d7efe6;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      #panel-saml .saml-error[hidden],
+      #panel-saml .saml-results[hidden],
+      #panel-saml .section-block[hidden] {
+        display: none !important;
+      }
+
+      body.has-site-chrome .footer {
+        background: #0b0610;
+      }
+
+      @media (max-width: 640px) {
+        .content {
+          width: min(100% - 1.25rem, 960px);
+        }
+      }
+
+      @media (max-width: 560px) {
+        #panel-saml td:first-child {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
+    </header>
+
+    <main class="content">
+      <section id="panel-saml" class="panel" role="main">
+        <header class="panel__header">
+          <h1 class="panel__title">SAML</h1>
+          <p class="panel__lede">
+            Paste a Base64 SAMLResponse / SAMLRequest (or raw XML). Fields are extracted below.
+          </p>
+        </header>
+
+        <form id="saml-form" class="saml-form" autocomplete="off">
+          <label class="field" for="saml-token">
+            <span class="field__label">SAML Token</span>
+            <textarea
+              id="saml-token"
+              name="token"
+              rows="10"
+              spellcheck="false"
+              placeholder="Paste SAMLResponse, SAMLRequest, or XML here…"
+              required
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button type="submit" id="saml-submit" class="btn">Decode</button>
+            <button type="button" id="saml-clear" class="btn btn--ghost">Clear</button>
+          </div>
+        </form>
+
+        <p id="saml-error" class="saml-error" hidden></p>
+
+        <section id="saml-results" class="saml-results" hidden>
+          <div class="section-block">
+            <h2>Key fields</h2>
+            <div class="table-wrap">
+              <table id="saml-highlights-table">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="saml-signature-section" class="section-block" hidden>
+            <h2>Signing certificate</h2>
+            <div id="saml-signature-panels"></div>
+          </div>
+
+          <div class="section-block">
+            <h2>All fields</h2>
+            <div class="table-wrap">
+              <table id="saml-fields-table">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details class="xml-block">
+            <summary>Decoded XML</summary>
+            <pre id="saml-xml-output"></pre>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
+
+    <script src="../nav.js"></script>
+    <script>
+      const DN_OIDS = {
+        "2.5.4.3": "CN",
+        "2.5.4.4": "SN",
+        "2.5.4.5": "serialNumber",
+        "2.5.4.6": "C",
+        "2.5.4.7": "L",
+        "2.5.4.8": "ST",
+        "2.5.4.9": "STREET",
+        "2.5.4.10": "O",
+        "2.5.4.11": "OU",
+        "2.5.4.12": "title",
+        "2.5.4.42": "GN",
+        "2.5.4.43": "initials",
+        "2.5.4.46": "dnQualifier",
+        "1.2.840.113549.1.9.1": "emailAddress",
+        "0.9.2342.19200300.100.1.25": "DC",
+        "0.9.2342.19200300.100.1.1": "UID",
+      };
+
+      function localName(node) {
+        return node.localName || String(node.nodeName || "").replace(/^.*:/, "");
+      }
+
+      function elementToValue(el) {
+        const children = {};
+        const childOrder = [];
+        let text = "";
+
+        for (const node of el.childNodes) {
+          if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE) {
+            text += String(node.nodeValue || "").trim();
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            const name = localName(node);
+            const value = elementToValue(node);
+            if (children[name] === undefined) {
+              children[name] = value;
+              childOrder.push(name);
+            } else if (Array.isArray(children[name])) {
+              children[name].push(value);
+            } else {
+              children[name] = [children[name], value];
+            }
+          } else if (node.nodeType === Node.PROCESSING_INSTRUCTION_NODE) {
+            const name = `?${node.target}`;
+            if (children[name] === undefined) {
+              children[name] = "";
+              childOrder.push(name);
+            }
+          }
+        }
+
+        const attrs = [];
+        for (const attr of el.attributes) {
+          const raw = attr.name || "";
+          if (raw === "xmlns" || raw.startsWith("xmlns:") || attr.localName === "xmlns") continue;
+          attrs.push([`@_${attr.localName || raw.replace(/^.*:/, "")}`, attr.value]);
+        }
+
+        const hasChildren = childOrder.length > 0;
+        const hasAttrs = attrs.length > 0;
+        if (!hasChildren && !hasAttrs) return text;
+        if (!hasChildren && hasAttrs && !text) {
+          const onlyAttrs = {};
+          for (const [key, value] of attrs) onlyAttrs[key] = value;
+          return onlyAttrs;
+        }
+
+        const obj = {};
+        for (const name of childOrder) obj[name] = children[name];
+        if (text) obj["#text"] = text;
+        for (const [key, value] of attrs) obj[key] = value;
+        return obj;
+      }
+
+      function parseXml(xml) {
+        const result = {};
+        const decl = String(xml).match(/^\uFEFF?\s*<\?xml\s+([^?]*)\?>/i);
+        if (decl) {
+          const attrs = {};
+          for (const match of decl[1].matchAll(/([:\w.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+            attrs[`@_${match[1]}`] = match[3] ?? match[4] ?? "";
+          }
+          result["?xml"] = attrs;
+        }
+
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        const parserError = doc.querySelector("parsererror");
+        if (parserError) {
+          throw new Error(parserError.textContent.trim() || "Parse error");
+        }
+        const root = doc.documentElement;
+        if (!root) throw new Error("Parsed XML has no content");
+        result[localName(root)] = elementToValue(root);
+        return result;
+      }
+
+      function base64ToBytes(b64) {
+        const normalized = String(b64).replace(/-/g, "+").replace(/_/g, "/");
+        const padded = normalized + "===".slice((normalized.length + 3) % 4);
+        const binary = atob(padded);
+        const out = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
+        return out;
+      }
+
+      async function inflateBytes(bytes) {
+        if (typeof DecompressionStream !== "function") {
+          throw new Error("This browser cannot inflate deflated SAML tokens");
+        }
+
+        async function tryFormat(format) {
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+          return new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+
+        try {
+          return await tryFormat("deflate-raw");
+        } catch {
+          return await tryFormat("deflate");
+        }
+      }
+
+      function looksLikeXml(text) {
+        const t = String(text || "").trimStart();
+        return t.startsWith("<") || t.toLowerCase().startsWith("%3c");
+      }
+
+      async function decodeSamlPayload(raw) {
+        let input = String(raw || "").trim();
+        if (!input) throw new Error("SAML token is empty");
+
+        if (/\bSAML(?:Response|Request)=/i.test(input)) {
+          const match = input.match(/(?:SAMLResponse|SAMLRequest)=([^&\s]+)/i);
+          if (match) {
+            input = decodeURIComponent(match[1].replace(/\+/g, " ")).trim();
+          }
+        }
+
+        if (looksLikeXml(input)) {
+          return input.trimStart().startsWith("<") ? input : decodeURIComponent(input);
+        }
+
+        if (/%[0-9A-Fa-f]{2}/.test(input)) {
+          try {
+            const decoded = decodeURIComponent(input.replace(/\+/g, " "));
+            if (looksLikeXml(decoded)) return decoded;
+            input = decoded.trim();
+          } catch {
+            // keep original if not valid URI encoding
+          }
+        }
+
+        const b64 = input.replace(/\s+/g, "");
+        let buffer;
+        try {
+          buffer = base64ToBytes(b64);
+        } catch {
+          throw new Error("Failed to Base64-decode the SAML token");
+        }
+
+        if (!buffer.length) throw new Error("Decoded SAML token is empty");
+
+        const asUtf8 = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+        if (asUtf8.trimStart().startsWith("<")) return asUtf8;
+
+        try {
+          const inflated = new TextDecoder("utf-8", { fatal: false }).decode(await inflateBytes(buffer));
+          if (inflated.trimStart().startsWith("<")) return inflated;
+        } catch {
+          // not compressed
+        }
+
+        throw new Error("Could not decode SAML token as XML (Base64 / deflated Base64)");
+      }
+
+      function flattenValue(value) {
+        if (value == null) return "";
+        if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+          return String(value);
+        }
+        if (Array.isArray(value)) {
+          return value.map(flattenValue).filter(Boolean).join(", ");
+        }
+        if (typeof value === "object") {
+          if ("#text" in value && Object.keys(value).every((k) => k === "#text" || k.startsWith("@_"))) {
+            return String(value["#text"] ?? "");
+          }
+          return JSON.stringify(value);
+        }
+        return String(value);
+      }
+
+      function collectFields(node, prefix, out) {
+        if (node == null) return;
+
+        if (typeof node !== "object") {
+          out.push({ field: prefix || "(value)", value: String(node) });
+          return;
+        }
+
+        if (Array.isArray(node)) {
+          node.forEach((item, index) => {
+            collectFields(item, `${prefix}[${index}]`, out);
+          });
+          return;
+        }
+
+        const isSamlAttribute =
+          /(^|\.)Attribute(\[\d+\])?$/.test(prefix) && node.AttributeValue !== undefined;
+        if (isSamlAttribute) {
+          const name = node["@_FriendlyName"] || node["@_Name"] || prefix;
+          out.push({ field: String(name), value: flattenValue(node.AttributeValue) });
+          for (const [key, val] of Object.entries(node)) {
+            if (key === "AttributeValue" || key === "#text") continue;
+            if (key.startsWith("@_")) {
+              out.push({ field: `${String(name)}.${key.slice(2)}`, value: String(val) });
+            } else {
+              collectFields(val, `${prefix}.${key}`, out);
+            }
+          }
+          return;
+        }
+
+        for (const [key, val] of Object.entries(node)) {
+          const path = prefix ? `${prefix}.${key}` : key;
+          if (key.startsWith("@_")) {
+            out.push({ field: path.replace("@_", ""), value: String(val ?? "") });
+            continue;
+          }
+          if (key === "#text") {
+            out.push({ field: prefix || "(text)", value: String(val ?? "") });
+            continue;
+          }
+          if (val != null && typeof val === "object") {
+            collectFields(val, path, out);
+          } else {
+            out.push({ field: path, value: flattenValue(val) });
+          }
+        }
+      }
+
+      function toArray(value) {
+        if (value == null) return [];
+        return Array.isArray(value) ? value : [value];
+      }
+
+      function textOf(node) {
+        if (node == null) return "";
+        if (typeof node === "string" || typeof node === "number") return String(node);
+        if (typeof node === "object" && "#text" in node) return String(node["#text"] ?? "");
+        return "";
+      }
+
+      function dnField(dn, field) {
+        const match = String(dn || "").match(new RegExp(`(?:^|\\n)${field}\\s*=\\s*(.+)$`, "im"));
+        return match ? match[1].trim() : "";
+      }
+
+      function formatDnReadable(dn) {
+        return String(dn || "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .join(", ");
+      }
+
+      function readAsn1(bytes, offset = 0) {
+        if (offset >= bytes.length) throw new Error("Unexpected end of certificate");
+        const tag = bytes[offset];
+        let i = offset + 1;
+        if (i >= bytes.length) throw new Error("Unexpected end of certificate");
+        let len = bytes[i];
+        i += 1;
+        if (len & 0x80) {
+          const count = len & 0x7f;
+          if (count === 0 || count > 4) throw new Error("Invalid certificate length");
+          len = 0;
+          for (let n = 0; n < count; n += 1) {
+            if (i >= bytes.length) throw new Error("Unexpected end of certificate");
+            len = (len << 8) | bytes[i];
+            i += 1;
+          }
+        }
+        const end = i + len;
+        if (end > bytes.length) throw new Error("Certificate length exceeds data");
+        return { tag, start: offset, headerEnd: i, end, bytes: bytes.subarray(i, end) };
+      }
+
+      function readAsn1Children(node) {
+        const children = [];
+        let offset = 0;
+        while (offset < node.bytes.length) {
+          const child = readAsn1(node.bytes, offset);
+          children.push(child);
+          offset = child.end;
+        }
+        return children;
+      }
+
+      function decodeOid(bytes) {
+        if (!bytes.length) return "";
+        const parts = [Math.floor(bytes[0] / 40), bytes[0] % 40];
+        let value = 0;
+        for (let i = 1; i < bytes.length; i += 1) {
+          value = (value << 7) | (bytes[i] & 0x7f);
+          if ((bytes[i] & 0x80) === 0) {
+            parts.push(value);
+            value = 0;
+          }
+        }
+        return parts.join(".");
+      }
+
+      function decodeAsn1String(node) {
+        const tag = node.tag & 0x1f;
+        if (tag === 0x1e) {
+          let out = "";
+          for (let i = 0; i + 1 < node.bytes.length; i += 2) {
+            out += String.fromCharCode((node.bytes[i] << 8) | node.bytes[i + 1]);
+          }
+          return out;
+        }
+        return new TextDecoder("utf-8", { fatal: false }).decode(node.bytes);
+      }
+
+      function parseDn(nameNode) {
+        const rdns = readAsn1Children(nameNode);
+        const lines = [];
+        for (const rdn of rdns) {
+          const atvs = readAsn1Children(rdn);
+          const parts = [];
+          for (const atv of atvs) {
+            const pair = readAsn1Children(atv);
+            if (pair.length < 2) continue;
+            const oid = decodeOid(pair[0].bytes);
+            const label = DN_OIDS[oid] || oid;
+            parts.push(`${label}=${decodeAsn1String(pair[1])}`);
+          }
+          if (parts.length) lines.push(parts.join("+"));
+        }
+        return lines.join("\n");
+      }
+
+      function parseAsn1Time(node) {
+        const raw = new TextDecoder("ascii").decode(node.bytes);
+        const tag = node.tag & 0x1f;
+        let year;
+        let rest;
+        if (tag === 0x17) {
+          const yy = Number(raw.slice(0, 2));
+          year = yy >= 50 ? 1900 + yy : 2000 + yy;
+          rest = raw.slice(2);
+        } else {
+          year = Number(raw.slice(0, 4));
+          rest = raw.slice(4);
+        }
+        const month = Number(rest.slice(0, 2));
+        const day = Number(rest.slice(2, 4));
+        const hour = Number(rest.slice(4, 6));
+        const minute = Number(rest.slice(6, 8));
+        const second = rest.length >= 10 && /^\d{2}/.test(rest.slice(8, 10)) ? Number(rest.slice(8, 10)) : 0;
+        return new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+      }
+
+      function hexUpper(bytes) {
+        return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+
+      function colonHex(bytes) {
+        return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(":").toUpperCase();
+      }
+
+      async function digestHex(algorithm, bytes) {
+        const hash = await crypto.subtle.digest(algorithm, bytes);
+        return colonHex(new Uint8Array(hash));
+      }
+
+      async function describeCertificate(b64, index) {
+        const cleaned = String(b64 || "").replace(/\s+/g, "");
+        if (!cleaned) throw new Error("Empty certificate");
+
+        const der = base64ToBytes(cleaned);
+        const cert = readAsn1(der, 0);
+        if ((cert.tag & 0x1f) !== 0x10) throw new Error("Certificate is not a SEQUENCE");
+        const certChildren = readAsn1Children(cert);
+        const tbs = certChildren[0];
+        const tbsChildren = readAsn1Children(tbs);
+
+        let cursor = 0;
+        if (tbsChildren[0] && (tbsChildren[0].tag & 0xc0) === 0x80) cursor = 1;
+        const serialNode = tbsChildren[cursor];
+        const issuerNode = tbsChildren[cursor + 2];
+        const validityNode = tbsChildren[cursor + 3];
+        const subjectNode = tbsChildren[cursor + 4];
+        if (!serialNode || !issuerNode || !validityNode || !subjectNode) {
+          throw new Error("Certificate is missing required fields");
+        }
+
+        let serialBytes = serialNode.bytes;
+        if (serialBytes.length > 1 && serialBytes[0] === 0) serialBytes = serialBytes.subarray(1);
+
+        const validity = readAsn1Children(validityNode);
+        const validFrom = parseAsn1Time(validity[0]);
+        const validTo = parseAsn1Time(validity[1]);
+        const subject = parseDn(subjectNode);
+        const issuer = parseDn(issuerNode);
+        const subjectCn = dnField(subject, "CN") || formatDnReadable(subject);
+        const issuerCn = dnField(issuer, "CN") || formatDnReadable(issuer);
+        const now = Date.now();
+        let validityStatus = "valid";
+        if (now < validFrom.getTime()) validityStatus = "not yet valid";
+        else if (now > validTo.getTime()) validityStatus = "expired";
+
+        return {
+          index,
+          cn: subjectCn,
+          subject: formatDnReadable(subject),
+          subjectCn,
+          issuer: formatDnReadable(issuer),
+          issuerCn,
+          validFrom: validFrom.toISOString(),
+          validTo: validTo.toISOString(),
+          validityStatus,
+          serialNumber: hexUpper(serialBytes),
+          fingerprint256: await digestHex("SHA-256", der),
+          fingerprint: await digestHex("SHA-1", der),
+        };
+      }
+
+      function collectX509Base64(node, out = []) {
+        if (node == null) return out;
+        if (typeof node === "string") {
+          const cleaned = node.replace(/\s+/g, "");
+          if (/^[A-Za-z0-9+/=]+$/.test(cleaned) && cleaned.length > 80) out.push(cleaned);
+          return out;
+        }
+        if (Array.isArray(node)) {
+          for (const item of node) collectX509Base64(item, out);
+          return out;
+        }
+        if (typeof node === "object") {
+          if (node.X509Certificate != null) {
+            for (const cert of toArray(node.X509Certificate)) {
+              const text = textOf(cert) || (typeof cert === "string" ? cert : "");
+              if (text) out.push(String(text).replace(/\s+/g, ""));
+            }
+          }
+          for (const [key, val] of Object.entries(node)) {
+            if (key === "X509Certificate") continue;
+            if (key === "Signature" || key === "KeyInfo" || key === "X509Data" || typeof val === "object") {
+              collectX509Base64(val, out);
+            }
+          }
+        }
+        return out;
+      }
+
+      function findSignatures(node, path = "", found = []) {
+        if (node == null || typeof node !== "object") return found;
+
+        if (Array.isArray(node)) {
+          node.forEach((item, i) => findSignatures(item, `${path}[${i}]`, found));
+          return found;
+        }
+
+        if (node.Signature != null) {
+          for (const [i, sig] of toArray(node.Signature).entries()) {
+            const sigPath = path ? `${path}.Signature` : "Signature";
+            found.push({
+              path: toArray(node.Signature).length > 1 ? `${sigPath}[${i}]` : sigPath,
+              node: sig,
+            });
+          }
+        }
+
+        for (const [key, val] of Object.entries(node)) {
+          if (key === "Signature" || key.startsWith("@_") || key === "#text") continue;
+          if (val != null && typeof val === "object") {
+            findSignatures(val, path ? `${path}.${key}` : key, found);
+          }
+        }
+        return found;
+      }
+
+      function buildCertificateChain(certificates) {
+        const steps = [];
+        for (const cert of certificates) {
+          if (cert.error) continue;
+          const subject = cert.subjectCn || cert.cn;
+          if (subject) steps.push(subject);
+        }
+        const last = certificates.filter((c) => !c.error).at(-1);
+        if (last?.issuerCn && steps[steps.length - 1] !== last.issuerCn) {
+          steps.push(last.issuerCn);
+        }
+        return steps;
+      }
+
+      async function extractSignatureInfo(parsed, xml) {
+        const signatures = [];
+
+        for (const { path: sigPath, node: sig } of findSignatures(parsed)) {
+          const algorithm =
+            sig.SignedInfo?.SignatureMethod?.["@_Algorithm"] ||
+            sig.SignedInfo?.SignatureMethod?.Algorithm ||
+            "";
+          const digestAlgorithm =
+            sig.SignedInfo?.Reference?.DigestMethod?.["@_Algorithm"] ||
+            toArray(sig.SignedInfo?.Reference)[0]?.DigestMethod?.["@_Algorithm"] ||
+            "";
+
+          let certB64List = [];
+          collectX509Base64(sig.KeyInfo, certB64List);
+          if (!certB64List.length) collectX509Base64(sig, certB64List);
+
+          const uniqueCerts = [];
+          for (const c of certB64List) {
+            if (!uniqueCerts.includes(c)) uniqueCerts.push(c);
+          }
+
+          const certificates = [];
+          for (const [index, b64] of uniqueCerts.entries()) {
+            try {
+              certificates.push(await describeCertificate(b64, index));
+            } catch (err) {
+              certificates.push({
+                index,
+                cn: "",
+                subject: "",
+                error: `Failed to parse certificate: ${err.message}`,
+              });
+            }
+          }
+
+          signatures.push({
+            location: sigPath,
+            signed: true,
+            signatureAlgorithm: algorithm,
+            digestAlgorithm,
+            certificateCount: certificates.length,
+            signingCertificate: certificates[0] || null,
+            certificates,
+            chain: buildCertificateChain(certificates),
+          });
+        }
+
+        if (!signatures.length) {
+          const fromXml = [...xml.matchAll(/<X509Certificate[^>]*>([^<]+)<\/X509Certificate>/gi)].map(
+            (m) => m[1].replace(/\s+/g, "")
+          );
+          if (fromXml.length) {
+            const certificates = [];
+            for (const [index, b64] of fromXml.entries()) {
+              try {
+                certificates.push(await describeCertificate(b64, index));
+              } catch (err) {
+                certificates.push({ index, cn: "", error: err.message });
+              }
+            }
+            signatures.push({
+              location: "X509Certificate",
+              signed: true,
+              signatureAlgorithm: "",
+              digestAlgorithm: "",
+              certificateCount: certificates.length,
+              signingCertificate: certificates[0] || null,
+              certificates,
+              chain: buildCertificateChain(certificates),
+            });
+          }
+        }
+
+        return signatures;
+      }
+
+      function signatureHighlightRows(signatures) {
+        const rows = [];
+        if (!signatures.length) {
+          rows.push({ field: "Signed", value: "No" });
+          return rows;
+        }
+
+        rows.push({ field: "Signed", value: "Yes" });
+        signatures.forEach((sig, i) => {
+          const prefix = signatures.length > 1 ? `Signature[${i}] ` : "";
+          if (sig.location) rows.push({ field: `${prefix}Signature Location`, value: sig.location });
+          if (sig.signatureAlgorithm) {
+            rows.push({ field: `${prefix}Signature Algorithm`, value: sig.signatureAlgorithm });
+          }
+          const leaf = sig.signingCertificate;
+          if (leaf && !leaf.error) {
+            rows.push({ field: `${prefix}Signing Certificate CN`, value: leaf.cn || leaf.subjectCn });
+            rows.push({ field: `${prefix}Certificate Subject`, value: leaf.subject });
+            rows.push({ field: `${prefix}Certificate Issuer`, value: leaf.issuer });
+            rows.push({
+              field: `${prefix}Certificate Validity`,
+              value: `${leaf.validFrom} → ${leaf.validTo} (${leaf.validityStatus})`,
+            });
+            if (sig.chain.length) {
+              rows.push({ field: `${prefix}Certificate Chain`, value: sig.chain.join(" → ") });
+            }
+            if (leaf.fingerprint256) {
+              rows.push({ field: `${prefix}Certificate SHA-256`, value: leaf.fingerprint256 });
+            }
+          } else if (leaf?.error) {
+            rows.push({ field: `${prefix}Certificate`, value: leaf.error });
+          }
+        });
+        return rows;
+      }
+
+      function extractNamedHighlights(parsed) {
+        const highlights = [];
+        const response = parsed.Response || parsed.AuthnRequest || parsed.LogoutRequest || parsed;
+        const assertion = Array.isArray(response.Assertion)
+          ? response.Assertion[0]
+          : response.Assertion;
+
+        const push = (field, value) => {
+          if (value != null && value !== "") {
+            highlights.push({ field, value: flattenValue(value) });
+          }
+        };
+
+        if (response["@_ID"]) push("Response ID", response["@_ID"]);
+        if (response["@_IssueInstant"]) push("Issue Instant", response["@_IssueInstant"]);
+        if (response["@_Destination"]) push("Destination", response["@_Destination"]);
+        if (response["@_Version"]) push("Version", response["@_Version"]);
+        if (response.Issuer) push("Issuer", response.Issuer);
+        if (response.Status?.StatusCode?.["@_Value"]) {
+          push("Status", response.Status.StatusCode["@_Value"]);
+        }
+
+        if (assertion) {
+          push("Assertion ID", assertion["@_ID"]);
+          if (assertion.Issuer) push("Assertion Issuer", assertion.Issuer);
+          const subject = assertion.Subject;
+          if (subject?.NameID) {
+            push("NameID", subject.NameID);
+            if (subject.NameID["@_Format"]) {
+              push("NameID Format", subject.NameID["@_Format"]);
+            }
+          }
+          const conditions = assertion.Conditions;
+          if (conditions) {
+            push("NotBefore", conditions["@_NotBefore"]);
+            push("NotOnOrAfter", conditions["@_NotOnOrAfter"]);
+            const audience =
+              conditions.AudienceRestriction?.Audience ??
+              conditions.AudienceRestriction?.[0]?.Audience;
+            push("Audience", audience);
+          }
+          const authn = assertion.AuthnStatement;
+          if (authn) {
+            const stmt = Array.isArray(authn) ? authn[0] : authn;
+            push("AuthnInstant", stmt["@_AuthnInstant"]);
+            push("SessionIndex", stmt["@_SessionIndex"]);
+            push("AuthnContextClassRef", stmt.AuthnContext?.AuthnContextClassRef);
+          }
+        }
+
+        return highlights;
+      }
+
+      async function parseSaml(raw) {
+        const xml = await decodeSamlPayload(raw);
+        let parsed;
+        try {
+          parsed = parseXml(xml);
+        } catch (err) {
+          throw new Error(`Invalid SAML XML: ${err.message}`);
+        }
+
+        if (!parsed || typeof parsed !== "object" || !Object.keys(parsed).length) {
+          throw new Error("Parsed XML has no content");
+        }
+
+        const fields = [];
+        collectFields(parsed, "", fields);
+
+        const seen = new Set();
+        const unique = [];
+        for (const row of fields) {
+          const key = `${row.field}\0${row.value}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          unique.push(row);
+        }
+
+        const signatures = await extractSignatureInfo(parsed, xml);
+        const highlights = [
+          ...extractNamedHighlights(parsed),
+          ...signatureHighlightRows(signatures),
+        ];
+
+        return {
+          xml,
+          highlights,
+          fields: unique,
+          signatures,
+          signed: signatures.length > 0,
+        };
+      }
+
+      (() => {
+        const form = document.getElementById("saml-form");
+        const tokenInput = document.getElementById("saml-token");
+        const submitBtn = document.getElementById("saml-submit");
+        const clearBtn = document.getElementById("saml-clear");
+        const errorEl = document.getElementById("saml-error");
+        const resultsEl = document.getElementById("saml-results");
+        const highlightsBody = document.querySelector("#saml-highlights-table tbody");
+        const fieldsBody = document.querySelector("#saml-fields-table tbody");
+        const signatureSection = document.getElementById("saml-signature-section");
+        const signaturePanels = document.getElementById("saml-signature-panels");
+        const xmlOutput = document.getElementById("saml-xml-output");
+
+        function showError(message) {
+          errorEl.hidden = false;
+          errorEl.textContent = message;
+          resultsEl.hidden = true;
+        }
+
+        function clearError() {
+          errorEl.hidden = true;
+          errorEl.textContent = "";
+        }
+
+        function fillTable(tbody, rows) {
+          tbody.replaceChildren();
+          if (!rows.length) {
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 2;
+            td.textContent = "No fields found";
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+          }
+
+          for (const row of rows) {
+            const tr = document.createElement("tr");
+            const fieldTd = document.createElement("td");
+            const valueTd = document.createElement("td");
+            fieldTd.textContent = row.field;
+            valueTd.textContent = row.value;
+            tr.append(fieldTd, valueTd);
+            tbody.appendChild(tr);
+          }
+        }
+
+        function certRows(cert) {
+          if (!cert) return [];
+          if (cert.error) {
+            return [{ field: "Error", value: cert.error }];
+          }
+          return [
+            { field: "CN", value: cert.cn || cert.subjectCn || "" },
+            { field: "Subject", value: cert.subject || "" },
+            { field: "Issuer", value: cert.issuer || "" },
+            { field: "Issuer CN", value: cert.issuerCn || "" },
+            {
+              field: "Validity period",
+              value: `${cert.validFrom} → ${cert.validTo}`,
+            },
+            { field: "Validity status", value: cert.validityStatus || "" },
+            { field: "Serial number", value: cert.serialNumber || "" },
+            { field: "SHA-256 fingerprint", value: cert.fingerprint256 || "" },
+          ].filter((row) => row.value);
+        }
+
+        function renderSignatures(signatures) {
+          signaturePanels.replaceChildren();
+          if (!signatures?.length) {
+            signatureSection.hidden = true;
+            return;
+          }
+
+          signatureSection.hidden = false;
+
+          signatures.forEach((sig, sigIndex) => {
+            const panel = document.createElement("div");
+            panel.className = "cert-panel";
+
+            const title = document.createElement("h3");
+            title.textContent =
+              signatures.length > 1
+                ? `Signature ${sigIndex + 1} (${sig.location || "unknown"})`
+                : `Signature (${sig.location || "embedded"})`;
+            panel.appendChild(title);
+
+            const metaRows = [
+              { field: "Signature algorithm", value: sig.signatureAlgorithm || "" },
+              { field: "Digest algorithm", value: sig.digestAlgorithm || "" },
+              {
+                field: "Certificate chain",
+                value: (sig.chain || []).join(" → "),
+              },
+              {
+                field: "Certificates in KeyInfo",
+                value: String(sig.certificateCount ?? sig.certificates?.length ?? 0),
+              },
+            ].filter((row) => row.value);
+
+            const metaWrap = document.createElement("div");
+            metaWrap.className = "table-wrap";
+            const metaTable = document.createElement("table");
+            metaTable.innerHTML = "<thead><tr><th>Field</th><th>Value</th></tr></thead>";
+            const metaBody = document.createElement("tbody");
+            fillTable(metaBody, metaRows);
+            metaTable.appendChild(metaBody);
+            metaWrap.appendChild(metaTable);
+            panel.appendChild(metaWrap);
+
+            (sig.certificates || []).forEach((cert, certIndex) => {
+              const heading = document.createElement("h4");
+              const role =
+                certIndex === 0
+                  ? "Signing certificate"
+                  : `Chain certificate ${certIndex}`;
+              heading.textContent = `${role}${cert.cn ? `: ${cert.cn}` : ""}`;
+              panel.appendChild(heading);
+
+              const wrap = document.createElement("div");
+              wrap.className = "table-wrap";
+              const table = document.createElement("table");
+              table.innerHTML = "<thead><tr><th>Field</th><th>Value</th></tr></thead>";
+              const body = document.createElement("tbody");
+              fillTable(body, certRows(cert));
+              table.appendChild(body);
+              wrap.appendChild(table);
+              panel.appendChild(wrap);
+            });
+
+            signaturePanels.appendChild(panel);
+          });
+        }
+
+        function formatXml(xml) {
+          try {
+            const cleaned = xml.replace(/>\s+</g, "><").trim();
+            let formatted = "";
+            let indent = 0;
+            const parts = cleaned.replace(/(>)(<)(\/*)/g, "$1\n$2$3").split("\n");
+            for (const part of parts) {
+              if (/^<\/\w/.test(part)) indent = Math.max(indent - 1, 0);
+              formatted += `${"  ".repeat(indent)}${part}\n`;
+              if (/^<\w[^>]*[^/]>/.test(part) && !/^<\?/.test(part) && !/^<!/.test(part)) {
+                indent += 1;
+              }
+            }
+            return formatted.trim();
+          } catch {
+            return xml;
+          }
+        }
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          clearError();
+
+          const token = tokenInput.value.trim();
+          if (!token) {
+            showError("Please paste a SAML token.");
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Decoding…";
+
+          try {
+            const data = await parseSaml(token);
+            fillTable(highlightsBody, data.highlights || []);
+            fillTable(fieldsBody, data.fields || []);
+            renderSignatures(data.signatures || []);
+            xmlOutput.textContent = formatXml(data.xml || "");
+            resultsEl.hidden = false;
+            resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (err) {
+            showError(err.message || "Decode failed");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Decode";
+          }
+        });
+
+        clearBtn.addEventListener("click", () => {
+          tokenInput.value = "";
+          clearError();
+          resultsEl.hidden = true;
+          highlightsBody.replaceChildren();
+          fieldsBody.replaceChildren();
+          signaturePanels.replaceChildren();
+          signatureSection.hidden = true;
+          xmlOutput.textContent = "";
+          tokenInput.focus();
+        });
+
+        tokenInput.focus();
+      })();
+    </script>
+  </body>
+</html>

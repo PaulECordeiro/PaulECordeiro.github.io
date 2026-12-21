@@ -63,6 +63,7 @@
   color: var(--chrome-muted);
   text-decoration: none;
   padding: 0.35rem 0;
+  margin: 0;
 }
 
 .nav-trigger {
@@ -92,6 +93,8 @@
 
 .nav-group {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .nav-menu {

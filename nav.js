@@ -9,6 +9,16 @@
         label: "Wi-Fi QR",
         blurb: "Turn a network name and password into a scannable join code.",
       },
+      {
+        href: "tools/network-calc.html",
+        label: "NetCalc",
+        blurb: "Work out IPv4 subnet details from an address and prefix.",
+      },
+      {
+        href: "tools/saml-decode.html",
+        label: "SAML",
+        blurb: "Decode a SAML request or response and inspect its fields.",
+      },
     ],
     games: [
       {
