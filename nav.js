@@ -19,6 +19,11 @@
         label: "SAML",
         blurb: "Decode a SAML request or response and inspect its fields.",
       },
+      {
+        href: "tools/dig-interface.html",
+        label: "DIG",
+        blurb: "Look up DNS records over HTTPS from the browser.",
+      },
     ],
     games: [
       {

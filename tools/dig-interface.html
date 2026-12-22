@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DIG — PEC.FM</title>
+    <meta
+      name="description"
+      content="Look up DNS records over HTTPS from the browser."
+    />
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="dig.css" />
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
+    </header>
+
+    <main class="content content--wide">
+      <header class="panel__header">
+        <h1 class="panel__title">DIG</h1>
+        <p class="panel__lede">Look up DNS records over HTTPS from the browser.</p>
+      </header>
+
+      <div class="dig-layout">
+        <div class="surface">
+          <label class="field" for="hostnames">
+            <span class="field__label">Hostnames</span>
+            <textarea id="hostnames" rows="4" placeholder="example.com&#10;google.com&#10;8.8.8.8">example.com</textarea>
+            <span class="hint">One per line, or an IP address for PTR.</span>
+          </label>
+
+          <div class="field">
+            <label class="field__label" for="recordType">Record Type</label>
+            <div class="quick-types">
+              <button type="button" class="badge-btn" onclick="setType('A')">A</button>
+              <button type="button" class="badge-btn" onclick="setType('AAAA')">AAAA</button>
+              <button type="button" class="badge-btn" onclick="setType('CNAME')">CNAME</button>
+              <button type="button" class="badge-btn" onclick="setType('MX')">MX</button>
+              <button type="button" class="badge-btn" onclick="setType('NS')">NS</button>
+              <button type="button" class="badge-btn" onclick="setType('TXT')">TXT</button>
+              <button type="button" class="badge-btn" onclick="setType('SOA')">SOA</button>
+              <button type="button" class="badge-btn" onclick="setType('PTR')">PTR</button>
+              <button type="button" class="badge-btn" onclick="setType('SRV')">SRV</button>
+              <button type="button" class="badge-btn" onclick="setType('CAA')">CAA</button>
+              <button type="button" class="badge-btn" onclick="setType('ALL_COMMON')">ALL (Common)</button>
+            </div>
+            <select id="recordType">
+              <option value="A" selected>A (IPv4 Address)</option>
+              <option value="AAAA">AAAA (IPv6 Address)</option>
+              <option value="ALL_COMMON">ALL (Query A, AAAA, CNAME, MX, NS, TXT, SOA)</option>
+              <option value="CNAME">CNAME (Canonical Name)</option>
+              <option value="MX">MX (Mail Exchange)</option>
+              <option value="NS">NS (Name Server)</option>
+              <option value="TXT">TXT (Text Record)</option>
+              <option value="SOA">SOA (Start of Authority)</option>
+              <option value="PTR">PTR (Reverse DNS Lookup)</option>
+              <option value="SRV">SRV (Service Locator)</option>
+              <option value="CAA">CAA (Certification Authority Authorization)</option>
+              <option value="DNSKEY">DNSKEY (DNSSEC Public Key)</option>
+              <option value="DS">DS (Delegation Signer)</option>
+              <option value="NAPTR">NAPTR (Naming Authority Pointer)</option>
+            </select>
+          </div>
+
+          <button id="digBtn" class="btn" type="button" onclick="runDig()">Dig</button>
+        </div>
+
+        <div class="surface">
+          <label class="field" for="nameserver">
+            <span class="field__label">Nameserver (DoH Resolver)</span>
+            <select id="nameserver">
+              <option value="cloudflare" selected>Cloudflare (1.1.1.1)</option>
+              <option value="google">Google Public DNS (8.8.8.8)</option>
+              <option value="quad9">Quad9 (9.9.9.9)</option>
+              <option value="all">Compare All Resolvers</option>
+            </select>
+          </label>
+
+          <div class="field">
+            <span class="field__label">Output Options</span>
+            <div class="checkbox-group">
+              <label class="checkbox-item">
+                <input type="checkbox" id="optStats" /> Header &amp; Stats
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="optDnssec" /> Request DNSSEC data (+dnssec)
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="optCd" /> Disable DNSSEC validation (+cd)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface dig-output">
+        <div class="output-header">
+          <h2>Dig Output</h2>
+          <button class="btn btn--ghost btn-copy" type="button" onclick="copyOutput()">Copy Output</button>
+        </div>
+        <div id="output" class="dig-results">
+          <p class="dig-results__message">Ready. Enter a hostname above and click "Dig".</p>
+        </div>
+        <div class="tool-status" id="statusBar"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
+
+    <script src="../nav.js"></script>
+    <script>
+      const DNS_TYPES = {
+        1: "A",
+        2: "NS",
+        5: "CNAME",
+        6: "SOA",
+        12: "PTR",
+        15: "MX",
+        16: "TXT",
+        28: "AAAA",
+        33: "SRV",
+        35: "NAPTR",
+        43: "DS",
+        46: "RRSIG",
+        47: "NSEC",
+        48: "DNSKEY",
+        257: "CAA",
+      };
+
+      const RCODE_MAP = {
+        0: "NOERROR",
+        1: "FORMERR",
+        2: "SERVFAIL",
+        3: "NXDOMAIN",
+        4: "NOTIMP",
+        5: "REFUSED",
+        9: "NOTAUTH",
+      };
+
+      const RESOLVERS = {
+        cloudflare: {
+          name: "Cloudflare (1.1.1.1)",
+          url: "https://cloudflare-dns.com/dns-query",
+        },
+        google: {
+          name: "Google (8.8.8.8)",
+          url: "https://dns.google/resolve",
+        },
+        quad9: {
+          name: "Quad9 (9.9.9.9)",
+          url: "https://dns.quad9.net/dns-query",
+          mode: "wire",
+        },
+      };
+
+      const TYPE_NUM = {
+        A: 1,
+        NS: 2,
+        CNAME: 5,
+        SOA: 6,
+        PTR: 12,
+        MX: 15,
+        TXT: 16,
+        AAAA: 28,
+        SRV: 33,
+        NAPTR: 35,
+        DS: 43,
+        RRSIG: 46,
+        NSEC: 47,
+        DNSKEY: 48,
+        CAA: 257,
+      };
+
+      function encodeName(name) {
+        const bytes = [];
+        name
+          .replace(/\.$/, "")
+          .split(".")
+          .filter(Boolean)
+          .forEach((label) => {
+            const encoded = new TextEncoder().encode(label);
+            bytes.push(encoded.length, ...encoded);
+          });
+        bytes.push(0);
+        return bytes;
+      }
+
+      function encodeQuery(name, type, doFlag, cdFlag) {
+        const qtype = typeof type === "number" ? type : TYPE_NUM[type] || 1;
+        const flags = 0x0100 | (cdFlag ? 0x0010 : 0);
+        const bytes = [
+          0,
+          0,
+          (flags >> 8) & 0xff,
+          flags & 0xff,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          doFlag ? 1 : 0,
+          ...encodeName(name),
+          (qtype >> 8) & 0xff,
+          qtype & 0xff,
+          0,
+          1,
+        ];
+        if (doFlag) {
+          bytes.push(0, 0, 41, 0x10, 0x00, 0, 0, 0x80, 0, 0, 0);
+        }
+        return new Uint8Array(bytes);
+      }
+
+      function toBase64Url(bytes) {
+        let bin = "";
+        bytes.forEach((b) => {
+          bin += String.fromCharCode(b);
+        });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function readName(view, offset, depth = 0) {
+        if (depth > 12) throw new Error("DNS name pointer loop");
+        const labels = [];
+        let jumped = false;
+        let next = offset;
+        while (offset < view.byteLength) {
+          const len = view.getUint8(offset);
+          if (len === 0) {
+            if (!jumped) next = offset + 1;
+            break;
+          }
+          if ((len & 0xc0) === 0xc0) {
+            const ptr = ((len & 0x3f) << 8) | view.getUint8(offset + 1);
+            const pointed = readName(view, ptr, depth + 1);
+            if (pointed.name !== ".") labels.push(pointed.name.replace(/\.$/, ""));
+            if (!jumped) next = offset + 2;
+            jumped = true;
+            break;
+          }
+          offset += 1;
+          labels.push(new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + offset, len)));
+          offset += len;
+          if (!jumped) next = offset;
+        }
+        return { name: labels.length ? `${labels.join(".")}.` : ".", next };
+      }
+
+      function ipv6Text(view, offset) {
+        const parts = [];
+        for (let i = 0; i < 8; i += 1) parts.push(view.getUint16(offset + i * 2).toString(16));
+        return parts.join(":");
+      }
+
+      function formatRdata(view, type, offset, rdlen) {
+        const end = offset + rdlen;
+        if (type === 1 && rdlen === 4) {
+          return `${view.getUint8(offset)}.${view.getUint8(offset + 1)}.${view.getUint8(offset + 2)}.${view.getUint8(offset + 3)}`;
+        }
+        if (type === 28 && rdlen === 16) return ipv6Text(view, offset);
+        if (type === 2 || type === 5 || type === 12) return readName(view, offset).name;
+        if (type === 15) return `${view.getUint16(offset)} ${readName(view, offset + 2).name}`;
+        if (type === 16) {
+          const parts = [];
+          let i = offset;
+          while (i < end) {
+            const len = view.getUint8(i);
+            parts.push(new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + i + 1, len)));
+            i += 1 + len;
+          }
+          return parts.map((part) => `"${part}"`).join(" ");
+        }
+        if (type === 6) {
+          const mname = readName(view, offset);
+          const rname = readName(view, mname.next);
+          let i = rname.next;
+          const nums = [];
+          for (let n = 0; n < 5; n += 1) {
+            nums.push(view.getUint32(i));
+            i += 4;
+          }
+          return `${mname.name} ${rname.name} ${nums.join(" ")}`;
+        }
+        if (type === 33) {
+          return `${view.getUint16(offset)} ${view.getUint16(offset + 2)} ${view.getUint16(offset + 4)} ${readName(view, offset + 6).name}`;
+        }
+        if (type === 257) {
+          const flags = view.getUint8(offset);
+          const tagLen = view.getUint8(offset + 1);
+          const tag = new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + offset + 2, tagLen));
+          const value = new TextDecoder().decode(
+            new Uint8Array(view.buffer, view.byteOffset + offset + 2 + tagLen, rdlen - 2 - tagLen)
+          );
+          return `${flags} ${tag} "${value}"`;
+        }
+        const hex = [];
+        for (let i = offset; i < end; i += 1) hex.push(view.getUint8(i).toString(16).padStart(2, "0"));
+        return hex.join("");
+      }
+
+      function readRR(view, offset) {
+        const n = readName(view, offset);
+        offset = n.next;
+        const type = view.getUint16(offset);
+        offset += 4;
+        const ttl = view.getUint32(offset);
+        offset += 4;
+        const rdlen = view.getUint16(offset);
+        offset += 2;
+        return {
+          rec: { name: n.name, type, TTL: ttl, data: formatRdata(view, type, offset, rdlen) },
+          next: offset + rdlen,
+        };
+      }
+
+      function decodeDnsMessage(buffer) {
+        const view = new DataView(buffer);
+        const flags = view.getUint16(2);
+        const qd = view.getUint16(4);
+        const an = view.getUint16(6);
+        const ns = view.getUint16(8);
+        const ar = view.getUint16(10);
+        let offset = 12;
+        for (let i = 0; i < qd; i += 1) {
+          offset = readName(view, offset).next + 4;
+        }
+        const readSection = (count) => {
+          const records = [];
+          for (let i = 0; i < count; i += 1) {
+            const rr = readRR(view, offset);
+            if (rr.rec.type !== 41) records.push(rr.rec);
+            offset = rr.next;
+          }
+          return records;
+        };
+        return {
+          Status: flags & 0x0f,
+          TC: Boolean(flags & 0x0200),
+          RD: Boolean(flags & 0x0100),
+          RA: Boolean(flags & 0x0080),
+          AD: Boolean(flags & 0x0020),
+          CD: Boolean(flags & 0x0010),
+          Answer: readSection(an),
+          Authority: readSection(ns),
+          Additional: readSection(ar),
+        };
+      }
+
+      function setType(type) {
+        document.getElementById("recordType").value = type;
+      }
+
+      function formatReverseIP(input) {
+        input = input.trim();
+        const ipv4Regex = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+        const v4Match = input.match(ipv4Regex);
+        if (v4Match) {
+          return `${v4Match[4]}.${v4Match[3]}.${v4Match[2]}.${v4Match[1]}.in-addr.arpa`;
+        }
+        if (input.includes(":")) {
+          try {
+            const sides = input.split("::");
+            let left = sides[0] ? sides[0].split(":") : [];
+            let right = sides[1] ? sides[1].split(":") : [];
+            let missing = 8 - (left.length + right.length);
+            let full = [...left, ...Array(missing).fill("0000"), ...right];
+            let hex = full.map((part) => part.padStart(4, "0")).join("");
+            return hex.split("").reverse().join(".") + ".ip6.arpa";
+          } catch (e) {
+            return input;
+          }
+        }
+        return input;
+      }
+
+      async function queryDoH(resolverKey, domain, type, doFlag, cdFlag) {
+        const resolver = RESOLVERS[resolverKey];
+        const url = new URL(resolver.url);
+        const wire = resolver.mode === "wire";
+        if (wire) {
+          url.searchParams.set("dns", toBase64Url(encodeQuery(domain, type, doFlag, cdFlag)));
+        } else {
+          url.searchParams.append("name", domain);
+          url.searchParams.append("type", type);
+          if (doFlag) url.searchParams.append("do", "1");
+          if (cdFlag) url.searchParams.append("cd", "1");
+        }
+        const startTime = performance.now();
+        const response = await fetch(url.toString(), {
+          headers: { Accept: wire ? "application/dns-message" : "application/dns-json" },
+        });
+        const endTime = performance.now();
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} from ${resolver.name}`);
+        }
+        const data = wire ? decodeDnsMessage(await response.arrayBuffer()) : await response.json();
+        return {
+          resolver: resolver.name,
+          latency: Math.round(endTime - startTime),
+          data,
+        };
+      }
+
+      let lastCopyText = '; Ready. Enter a hostname above and click "Dig".';
+
+      function recordName(name) {
+        return name.endsWith(".") ? name : name + ".";
+      }
+
+      function typeName(type) {
+        return DNS_TYPES[type] || `TYPE${type}`;
+      }
+
+      function formatRecordLine(rec) {
+        const name = recordName(rec.name);
+        const ttl = String(rec.TTL);
+        return `${name.padEnd(28)} ${ttl.padEnd(8)} IN    ${typeName(rec.type).padEnd(8)} ${rec.data}`;
+      }
+
+      function setOutputMessage(text, isError) {
+        const outputEl = document.getElementById("output");
+        outputEl.replaceChildren();
+        const message = document.createElement("p");
+        message.className = isError ? "dig-results__message dig-results__message--error" : "dig-results__message";
+        message.textContent = text;
+        outputEl.appendChild(message);
+        lastCopyText = text;
+      }
+
+      function appendBreakableText(cell, value) {
+        String(value)
+          .split(/([.:\s])/)
+          .forEach((part) => {
+            if (!part) return;
+            cell.appendChild(document.createTextNode(part));
+            if (/[.:\s]/.test(part)) cell.appendChild(document.createElement("wbr"));
+          });
+      }
+
+      function appendMeta(parent, lines) {
+        const meta = document.createElement("div");
+        meta.className = "dig-meta";
+        lines.forEach((line) => {
+          const p = document.createElement("p");
+          p.textContent = line;
+          meta.appendChild(p);
+        });
+        parent.appendChild(meta);
+      }
+
+      function appendSection(parent, title, records) {
+        if (!records || records.length === 0) return false;
+        const section = document.createElement("div");
+        section.className = "dig-section";
+        const label = document.createElement("p");
+        label.className = "dig-section__label";
+        label.textContent = title;
+        section.appendChild(label);
+
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap dig-table-wrap";
+        const table = document.createElement("table");
+        table.className = "data-table";
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["Name", "TTL", "Type", "Data"].forEach((heading) => {
+          const th = document.createElement("th");
+          th.textContent = heading;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        records.forEach((rec) => {
+          const tr = document.createElement("tr");
+          const nameCell = document.createElement("td");
+          appendBreakableText(nameCell, recordName(rec.name));
+          tr.appendChild(nameCell);
+          [String(rec.TTL), typeName(rec.type)].forEach((value) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          const dataCell = document.createElement("td");
+          appendBreakableText(dataCell, rec.data);
+          tr.appendChild(dataCell);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        section.appendChild(wrap);
+        parent.appendChild(section);
+        return true;
+      }
+
+      function renderQueryResult(item, options) {
+        const block = document.createElement("article");
+        block.className = "dig-query";
+
+        if (item.error) {
+          const title = document.createElement("h3");
+          title.className = "dig-query__title";
+          title.textContent = `${item.domain} · ${item.type}`;
+          block.appendChild(title);
+          const message = document.createElement("p");
+          message.className = "dig-results__message dig-results__message--error";
+          message.textContent = item.error;
+          block.appendChild(message);
+          return block;
+        }
+
+        const { data, resolver, latency } = item.result;
+        const rcode = RCODE_MAP[data.Status] || `CODE_${data.Status}`;
+        const flags = [];
+        if (data.TC) flags.push("tc");
+        if (data.RD) flags.push("rd");
+        if (data.RA) flags.push("ra");
+        if (data.AD) flags.push("ad");
+        if (data.CD) flags.push("cd");
+
+        const title = document.createElement("h3");
+        title.className = "dig-query__title";
+        title.textContent = `${item.domain} · ${item.type} · ${resolver}`;
+        block.appendChild(title);
+
+        if (options.stats) {
+          const qName = item.domain.endsWith(".") ? item.domain : item.domain + ".";
+          appendMeta(block, [
+            `Status: ${rcode}`,
+            `Flags: ${flags.join(" ") || "none"}`,
+            `Question: ${qName} IN ${item.type}`,
+            `Answers: ${data.Answer ? data.Answer.length : 0}, Authority: ${
+              data.Authority ? data.Authority.length : 0
+            }, Additional: ${data.Additional ? data.Additional.length : 0}`,
+            `Query time: ${latency} msec`,
+            `Server: ${resolver} (HTTPS)`,
+            `When: ${new Date().toUTCString()}`,
+          ]);
+        }
+
+        const hasAnswer = appendSection(block, "Answer", data.Answer);
+        const hasAuthority = appendSection(block, "Authority", data.Authority);
+        const hasAdditional = appendSection(block, "Additional", data.Additional);
+        if (!hasAnswer && !hasAuthority && !hasAdditional) {
+          const empty = document.createElement("p");
+          empty.className = "dig-results__message";
+          empty.textContent = `No records returned (${rcode}).`;
+          block.appendChild(empty);
+        }
+        return block;
+      }
+
+      function renderResults(items, options) {
+        const outputEl = document.getElementById("output");
+        outputEl.replaceChildren();
+        if (items.length === 0) {
+          setOutputMessage("No records found.");
+          return;
+        }
+        items.forEach((item) => outputEl.appendChild(renderQueryResult(item, options)));
+      }
+
+      function formatDigOutput(domain, reqType, result, options) {
+        const { data, resolver, latency } = result;
+        const { stats } = options;
+        let out = [];
+        const rcode = RCODE_MAP[data.Status] || `CODE_${data.Status}`;
+        let flags = [];
+        if (data.TC) flags.push("tc");
+        if (data.RD) flags.push("rd");
+        if (data.RA) flags.push("ra");
+        if (data.AD) flags.push("ad");
+        if (data.CD) flags.push("cd");
+        if (stats) {
+          out.push(`; <<>> WebDig 1.0 <<>> @${resolver} ${domain} ${reqType}`);
+          out.push(`;; Got answer:`);
+          out.push(
+            `;; ->>HEADER<<- opcode: QUERY, status: ${rcode}, id: ${Math.floor(Math.random() * 65535)}`
+          );
+          out.push(
+            `;; flags: ${flags.join(" ")}; QUERY: 1, ANSWER: ${data.Answer ? data.Answer.length : 0}, AUTHORITY: ${
+              data.Authority ? data.Authority.length : 0
+            }, ADDITIONAL: ${data.Additional ? data.Additional.length : 0}`
+          );
+          out.push("");
+        }
+        if (stats) {
+          const qName = domain.endsWith(".") ? domain : domain + ".";
+          out.push(`;; QUESTION SECTION:`);
+          out.push(`;${qName.padEnd(27)} IN      ${reqType}`);
+          out.push("");
+        }
+        if (data.Answer && data.Answer.length > 0) {
+          out.push(`;; ANSWER SECTION:`);
+          data.Answer.forEach((rec) => out.push(formatRecordLine(rec)));
+          out.push("");
+        }
+        if (data.Authority && data.Authority.length > 0) {
+          out.push(`;; AUTHORITY SECTION:`);
+          data.Authority.forEach((rec) => out.push(formatRecordLine(rec)));
+          out.push("");
+        }
+        if (data.Additional && data.Additional.length > 0) {
+          out.push(`;; ADDITIONAL SECTION:`);
+          data.Additional.forEach((rec) => out.push(formatRecordLine(rec)));
+          out.push("");
+        }
+        if (stats) {
+          out.push(`;; Query time: ${latency} msec`);
+          out.push(`;; SERVER: ${resolver} (HTTPS)`);
+          out.push(`;; WHEN: ${new Date().toUTCString()}`);
+          out.push("--------------------------------------------------------------------------------");
+        }
+        return out.join("\n");
+      }
+
+      async function runDig() {
+        const rawHosts = document.getElementById("hostnames").value;
+        const recordType = document.getElementById("recordType").value;
+        const nsChoice = document.getElementById("nameserver").value;
+        const options = {
+          stats: document.getElementById("optStats").checked,
+          dnssec: document.getElementById("optDnssec").checked,
+          cd: document.getElementById("optCd").checked,
+        };
+        const statusEl = document.getElementById("statusBar");
+        const btn = document.getElementById("digBtn");
+        const hosts = rawHosts
+          .split(/[\n,\s]+/)
+          .map((h) => h.trim())
+          .filter((h) => h.length > 0);
+        if (hosts.length === 0) {
+          setOutputMessage("Error: Please enter at least one hostname or IP address.", true);
+          return;
+        }
+        const typesToQuery =
+          recordType === "ALL_COMMON" ? ["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA"] : [recordType];
+        const resolversToQuery = nsChoice === "all" ? Object.keys(RESOLVERS) : [nsChoice];
+        btn.disabled = true;
+        btn.textContent = "Querying...";
+        setOutputMessage("Querying DNS resolvers...");
+        statusEl.textContent = "";
+        const queryItems = [];
+        const copyChunks = [];
+        const totalStart = performance.now();
+        try {
+          for (let host of hosts) {
+            host = host.replace(/^https?:\/\//i, "").split("/")[0];
+            const queryDomain = recordType === "PTR" ? formatReverseIP(host) : host;
+            for (const rKey of resolversToQuery) {
+              for (const type of typesToQuery) {
+                try {
+                  const res = await queryDoH(rKey, queryDomain, type, options.dnssec, options.cd);
+                  queryItems.push({ domain: queryDomain, type, result: res });
+                  const formatted = formatDigOutput(queryDomain, type, res, options);
+                  copyChunks.push(formatted.trim() ? formatted : `; No records found for ${queryDomain} ${type}.`);
+                } catch (err) {
+                  const message = `Error querying ${queryDomain} (${type}) on ${RESOLVERS[rKey].name}: ${err.message}`;
+                  queryItems.push({ domain: queryDomain, type, error: message });
+                  copyChunks.push(`; ${message}`);
+                }
+              }
+            }
+          }
+          const totalTime = Math.round(performance.now() - totalStart);
+          renderResults(queryItems, options);
+          lastCopyText = copyChunks.length > 0 ? copyChunks.join("\n") : "; No records found.";
+          statusEl.textContent = `Completed ${
+            hosts.length * resolversToQuery.length * typesToQuery.length
+          } query(s) in ${totalTime}ms.`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Dig";
+        }
+      }
+
+      function copyOutput() {
+        navigator.clipboard.writeText(lastCopyText).then(() => {
+          const btn = document.querySelector(".btn-copy");
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = orig), 1500);
+        });
+      }
+
+      document.getElementById("hostnames").addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          runDig();
+        }
+      });
+    </script>
+  </body>
+</html>
