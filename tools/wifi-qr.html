@@ -1,423 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>Wi‑Fi QR code</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%231c2622'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%23f4efe6'/%3E%3Cpath d='M15 30a12 12 0 0 1 18 0M9 23a20 20 0 0 1 30 0M4 16a27 27 0 0 1 40 0' fill='none' stroke='%23f4efe6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../chrome.css">
-<style>
-  :root {
-    --desk: #1c2622;
-    --paper: #f3eee4;
-    --ink: #1c1916;
-    --muted: #5e564e;
-    --line: #ddd3c4;
-    --field: #fffdf8;
-    --accent: #0c5c4c;
-    --accent-ink: #f3faf7;
-    --warn: #8a4b12;
-  }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wi-Fi QR — PEC.FM</title>
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="wifi-qr.css" />
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
 
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--ink);
-    font-family: "Avenir Next", "Segoe UI", sans-serif;
-    background:
-      radial-gradient(900px 420px at 50% -80px, #355246, transparent 70%),
-      var(--desk);
-  }
-
-  .sheet {
-    width: min(980px, calc(100% - 32px));
-    margin: 28px auto 36px;
-    background: var(--paper);
-    color-scheme: light;
-    border-radius: 18px;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-    overflow: hidden;
-  }
-
-  .sheet header {
-    grid-column: 1 / -1;
-    padding: 32px 36px 6px;
-  }
-
-  .title-row {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-  }
-
-  .mark { flex: 0 0 auto; color: var(--accent); }
-
-  .kicker {
-    margin: 0 0 4px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  h1 {
-    margin: 0;
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    font-size: clamp(34px, 4vw, 48px);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 0.95;
-  }
-
-  .lede {
-    margin: 14px 0 0;
-    max-width: 52ch;
-    color: var(--muted);
-    font-size: 16.5px;
-    line-height: 1.45;
-  }
-
-  form {
-    padding: 18px 20px 28px 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .lbl {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  input[type="text"],
-  input[type="password"] {
-    width: 100%;
-    border: 1px solid var(--line);
-    background: var(--field);
-    color: var(--ink);
-    border-radius: 12px;
-    padding: 13px 14px;
-    font: inherit;
-    font-size: 16px;
-  }
-
-  input:focus {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-    border-color: transparent;
-  }
-
-  input:disabled {
-    color: #8a8176;
-    background: #efe9de;
-  }
-
-  .password-wrap { position: relative; }
-
-  .password-wrap input { padding-right: 76px; }
-
-  .reveal {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    transform: translateY(-50%);
-    border: 0;
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 6px 8px;
-    cursor: pointer;
-    border-radius: 8px;
-  }
-
-  .reveal:focus-visible,
-  .segment button:focus-visible,
-  .actions button:focus-visible,
-  .check input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .segment {
-    display: grid;
-    grid-template-columns: 1.35fr 0.7fr 0.75fr;
-    gap: 4px;
-    padding: 4px;
-    background: #e6dfd2;
-    border-radius: 12px;
-  }
-
-  .segment button {
-    border: 0;
-    background: transparent;
-    color: #3f3832;
-    font: inherit;
-    font-size: 14px;
-    padding: 10px 6px;
-    border-radius: 9px;
-    cursor: pointer;
-  }
-
-  .segment button[aria-checked="true"] {
-    background: var(--field);
-    color: var(--ink);
-    font-weight: 700;
-    box-shadow: 0 1px 2px rgba(40, 30, 10, 0.14);
-  }
-
-  .check {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    font-size: 15px;
-    line-height: 1.35;
-  }
-
-  .check input {
-    width: 18px;
-    height: 18px;
-    margin: 1px 0 0;
-    accent-color: var(--accent);
-  }
-
-  .hint, .warn, .error {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .hint { color: var(--muted); }
-  .warn { color: var(--warn); min-height: 1.4em; }
-  .error { color: #8d2a2a; margin: 0; }
-
-  .preview {
-    margin: 18px 28px 28px 8px;
-    padding: 28px 22px 22px;
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    min-height: 460px;
-  }
-
-  .empty {
-    margin: auto 0;
-    max-width: 26ch;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.45;
-  }
-
-  #qr {
-    width: min(100%, 300px);
-    height: auto;
-    background: #fff;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-  }
-
-  .netname {
-    margin: 16px 0 0;
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    font-size: 28px;
-    font-weight: 500;
-    line-height: 1.15;
-    word-break: break-word;
-  }
-
-  .meta {
-    margin: 6px 0 0;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 22px;
-  }
-
-  .actions button {
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 12px 18px;
-    cursor: pointer;
-  }
-
-  .primary {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border: 0;
-  }
-
-  .secondary {
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid #cfc4b4;
-  }
-
-  .actions button:disabled {
-    opacity: 0.38;
-    cursor: not-allowed;
-  }
-
-  .foot {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 14px 36px 18px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.45;
-  }
-
-  @media (max-width: 800px) {
-    .sheet {
-      width: min(100% - 20px, 640px);
-      margin: 12px auto 24px;
-      grid-template-columns: 1fr;
-    }
-    .sheet header { padding: 24px 20px 0; }
-    form { padding: 16px 20px 8px; }
-    .preview { margin: 8px 20px 20px; min-height: 0; }
-    .foot { padding: 14px 20px 16px; }
-    .segment button { font-size: 13px; padding: 10px 4px; }
-  }
-
-  @media print {
-    body { background: #fff; }
-    .sheet {
-      display: block;
-      width: auto;
-      margin: 0;
-      box-shadow: none;
-      border-radius: 0;
-      background: #fff;
-    }
-    .topbar, .footer, .sheet header, form, .foot, .actions, .warn, .error { display: none !important; }
-    .preview {
-      border: 0;
-      margin: 24px auto;
-      min-height: 0;
-    }
-    #qr { width: 360px; }
-  }
-</style>
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="../index.html" aria-label="pecA home">
-      <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41">
-      <span class="brand-name">pecA</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary" data-site-nav>
-      <a href="../index.html">Home</a>
-      <a href="./">Tools</a>
-      <a href="../apps/">Games</a>
-      <a href="../rk/">RK</a>
-    </nav>
-  </header>
-
-  <main class="sheet">
-    <header>
-      <div class="title-row">
-        <svg class="mark" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="38" r="2.6" fill="currentColor"/>
-          <path d="M15 32a11 11 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <path d="M9 25a18 18 0 0 1 30 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          <path d="M3 18a25 25 0 0 1 42 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <p class="kicker">Scan to join</p>
-          <h1>Wi‑Fi QR code</h1>
-        </div>
-      </div>
-      <p class="lede">Enter the network name, security, and password. The code updates as you type, and you can download it as a PNG.</p>
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
     </header>
 
-    <form id="form" autocomplete="off">
-      <div>
-        <label class="lbl" for="ssid">Network name</label>
-        <input id="ssid" name="ssid" type="text" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Guest" required>
-        <p class="hint">The case-sensitive name devices see in the Wi‑Fi list.</p>
-      </div>
-
-      <div>
-        <div class="lbl" id="security-label">Security</div>
-        <div class="segment" role="radiogroup" aria-labelledby="security-label">
-          <button type="button" role="radio" aria-checked="true" data-security="WPA">WPA / WPA2</button>
-          <button type="button" role="radio" aria-checked="false" data-security="WEP">WEP</button>
-          <button type="button" role="radio" aria-checked="false" data-security="nopass">Open</button>
+    <main class="content content--wide">
+      <header class="panel__header">
+        <div class="wifi-head">
+          <svg class="wifi-mark" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="38" r="2.6" fill="currentColor"/>
+            <path d="M15 32a11 11 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M9 25a18 18 0 0 1 30 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M3 18a25 25 0 0 1 42 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h1 class="panel__title">Wi-Fi QR</h1>
+            <p class="panel__lede">Enter the network name, security, and password. The code updates as you type, and you can download it as a PNG.</p>
+          </div>
         </div>
-        <p class="hint" id="security-hint">Use WPA / WPA2 for WPA, WPA2, and WPA3 personal networks.</p>
+      </header>
+
+      <div class="wifi-grid">
+        <form id="form" class="surface wifi-form" autocomplete="off">
+          <label class="field" for="ssid">
+            <span class="field__label">Network name</span>
+            <input id="ssid" name="ssid" type="text" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Guest" required />
+            <span class="hint">The case-sensitive name devices see in the Wi-Fi list.</span>
+          </label>
+
+          <div class="field">
+            <div class="field__label" id="security-label">Security</div>
+            <div class="segment" role="radiogroup" aria-labelledby="security-label">
+              <button type="button" role="radio" aria-checked="true" data-security="WPA">WPA / WPA2</button>
+              <button type="button" role="radio" aria-checked="false" data-security="WEP">WEP</button>
+              <button type="button" role="radio" aria-checked="false" data-security="nopass">Open</button>
+            </div>
+            <p class="hint" id="security-hint">Use WPA / WPA2 for WPA, WPA2, and WPA3 personal networks.</p>
+          </div>
+
+          <label class="field" for="password">
+            <span class="field__label">Password</span>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" maxlength="64" spellcheck="false" autocomplete="off" placeholder="At least 8 characters" />
+              <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="password">Show</button>
+            </div>
+            <p class="hint" id="pass-hint">8–63 characters, or 64 hexadecimal digits.</p>
+          </label>
+
+          <label class="check">
+            <input id="hidden" type="checkbox" />
+            <span>Hidden network<span class="hint" style="display:block;margin:2px 0 0">Turn this on when the name is not broadcast. The code still carries the name.</span></span>
+          </label>
+
+          <p class="warn" id="warn" role="status"></p>
+          <p class="error" id="error" role="alert"></p>
+        </form>
+
+        <section class="surface preview" aria-label="QR code preview">
+          <p class="empty" id="empty">The code appears here once you enter a network name.</p>
+          <canvas id="qr" role="img" aria-label="Wi-Fi QR code" hidden></canvas>
+          <p class="netname" id="netname" hidden></p>
+          <p class="meta" id="meta" hidden></p>
+          <div class="actions">
+            <button type="button" class="btn" id="download" disabled>Download PNG</button>
+            <button type="button" class="btn btn--ghost" id="print" disabled>Print</button>
+          </div>
+        </section>
       </div>
 
-      <div>
-        <label class="lbl" for="password">Password</label>
-        <div class="password-wrap">
-          <input id="password" name="password" type="password" maxlength="64" spellcheck="false" autocomplete="off" placeholder="At least 8 characters">
-          <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="password">Show</button>
-        </div>
-        <p class="hint" id="pass-hint">8–63 characters, or 64 hexadecimal digits.</p>
-      </div>
+      <p class="tool-note">Everything stays in this browser session. Nothing is uploaded. iPhone and Android cameras read this code and offer to join. The password is stored in the image, so share it only with people who should be on your network.</p>
+    </main>
 
-      <label class="check">
-        <input id="hidden" type="checkbox">
-        <span>Hidden network<span class="hint" style="display:block;margin:2px 0 0">Turn this on when the name is not broadcast. The code still carries the name.</span></span>
-      </label>
+    <noscript>
+      <p class="tool-note" style="text-align:center;padding:12px 20px">JavaScript needs to be on. The generator still runs only in your browser.</p>
+    </noscript>
 
-      <p class="warn" id="warn" role="status"></p>
-      <p class="error" id="error" role="alert"></p>
-    </form>
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
 
-    <section class="preview" aria-label="QR code preview">
-      <p class="empty" id="empty">The code appears here once you enter a network name.</p>
-      <canvas id="qr" role="img" aria-label="Wi‑Fi QR code" hidden></canvas>
-      <p class="netname" id="netname" hidden></p>
-      <p class="meta" id="meta" hidden></p>
-      <div class="actions">
-        <button type="button" class="primary" id="download" disabled>Download PNG</button>
-        <button type="button" class="secondary" id="print" disabled>Print</button>
-      </div>
-    </section>
-
-    <p class="foot">Everything stays in this browser session — nothing is uploaded. iPhone and Android cameras read this code and offer to join. The password is stored in the image, so share it only with people who should be on your network. </p>
-  </main>
-
-  <noscript>
-    <p style="color:#f4efe6;text-align:center;padding:12px 20px">JavaScript needs to be on. The generator still runs only in your browser.</p>
-  </noscript>
-
-  <footer class="footer">
-    <p>PEC.FM · broadcasting from GitHub Pages</p>
-    <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
-  </footer>
-
-<script src="../nav.js"></script>
+    <script src="../nav.js"></script>
 
 <script>
 //---------------------------------------------------------------------
@@ -2848,13 +2540,13 @@ var qrcode = function() {
     var maxText = width - side * 2;
     nameSize = fitFont(ctx, ssid, maxText);
     ctx.font = "600 " + nameSize + "px \"Avenir Next\", \"Segoe UI\", sans-serif";
-    ctx.fillStyle = "#1c1916";
+    ctx.fillStyle = "#0c1f1a";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     var nameY = top + quiet + qrSize + quiet + gap;
     ctx.fillText(ellipsize(ctx, ssid, maxText), width / 2, nameY);
     ctx.font = "500 16px \"Avenir Next\", \"Segoe UI\", sans-serif";
-    ctx.fillStyle = "#5e564e";
+    ctx.fillStyle = "#2a4a40";
     ctx.fillText("Scan to join Wi-Fi", width / 2, nameY + nameSize + 10);
   }
 
