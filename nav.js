@@ -36,6 +36,11 @@
         label: "Countdown",
         blurb: "Letters, numbers, and a clock. Play the studio rounds.",
       },
+      {
+        href: "apps/plumber/",
+        label: "Plumber",
+        blurb: "Rotate the pipes so water from the source reaches every tile.",
+      },
     ],
   };
 
