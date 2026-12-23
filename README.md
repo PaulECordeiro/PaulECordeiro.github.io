@@ -4,7 +4,7 @@ A personal frequency for pecA. The public door is [GitHub](https://github.com/Pa
 
 This is a static GitHub Pages site: no build step, no framework. Open `index.html` or serve the folder.
 
-Tools live in `tools/`. Games live in `apps/`. The RK builder site lives in `rk/`. Add a new tool or game to the menus by listing it in `nav.js`.
+Tools live in `tools/`. Games live in `apps/`, including Make 24, Countdown, and Plumber. The RK builder site lives in `rk/`. Add a new tool or game to the menus by listing it in `nav.js`.
 
 ## Local preview
 
