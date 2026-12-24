@@ -24,6 +24,11 @@
         label: "DIG",
         blurb: "Look up DNS records over HTTPS from the browser.",
       },
+      {
+        href: "tools/netregistry.html",
+        label: "NetRegistry",
+        blurb: "Look up DNS records and registration details for a domain.",
+      },
     ],
     games: [
       {
