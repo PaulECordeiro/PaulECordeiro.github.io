@@ -27,6 +27,7 @@ body {
   background: var(--bg);
   color: var(--cream);
   font-family: var(--sans);
+  touch-action: manipulation;
 }
 
 .skip {
@@ -196,6 +197,7 @@ body {
   background: #000;
   cursor: pointer;
   overflow: hidden;
+  touch-action: manipulation;
 }
 
 .pipe canvas {
