@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ScanQR — PEC.FM</title>
+    <meta
+      name="description"
+      content="Scan a QR code with the camera or decode an image in the browser. Fields are shown in a table."
+    />
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="scan-qr.css" />
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
+    </header>
+
+    <main class="content content--wide">
+      <section id="panel-scanqr" class="panel" role="main">
+        <header class="panel__header">
+          <h1 class="panel__title">ScanQR</h1>
+          <p class="panel__lede">
+            Scan a QR code with the camera, or open an image. Every decoded
+            field is listed in the table. Nothing is uploaded.
+          </p>
+        </header>
+
+        <div class="scan-layout">
+          <section class="surface scan-stage" id="scan-stage">
+            <div class="scan-viewport" id="scan-viewport">
+              <video id="scan-video" playsinline muted hidden></video>
+              <canvas id="scan-canvas" hidden></canvas>
+              <img id="scan-preview" alt="" hidden />
+              <p class="scan-empty" id="scan-empty">
+                Start the camera, drop an image here, paste one, or choose a file.
+              </p>
+            </div>
+
+            <div class="scan-controls">
+              <label class="field scan-camera-field" for="scan-camera" hidden>
+                <span class="field__label">Camera</span>
+                <select id="scan-camera"></select>
+              </label>
+              <div class="actions">
+                <button type="button" class="btn" id="scan-start">Start camera</button>
+                <button type="button" class="btn btn--ghost" id="scan-stop" disabled>Stop</button>
+                <label class="btn btn--ghost scan-file">
+                  Choose image
+                  <input id="scan-file" type="file" accept="image/*" />
+                </label>
+                <button type="button" class="btn btn--ghost" id="scan-clear">Clear</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <p id="scan-status" class="tool-status" role="status">Ready.</p>
+        <p id="scan-error" class="tool-error" role="alert" hidden></p>
+
+        <section id="scan-results" class="scan-results" hidden>
+          <div class="section-block">
+            <h2>QR fields</h2>
+            <div class="table-wrap">
+              <table id="scan-fields-table">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <p class="tool-note">
+          Camera frames and image files stay in this browser session. Decoding
+          uses a local QR reader, so the page works without a backend.
+        </p>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="tool-note" style="text-align:center;padding:12px 20px">JavaScript needs to be on. Scanning still runs only in your browser.</p>
+    </noscript>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
+
+    <script src="../nav.js"></script>
+    <script src="jsQR.js"></script>
+    <script src="scan-qr.js"></script>
+  </body>
+</html>
