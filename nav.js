@@ -10,6 +10,11 @@
         blurb: "Turn a network name and password into a scannable join code.",
       },
       {
+        href: "tools/scan-qr.html",
+        label: "ScanQR",
+        blurb: "Scan a QR code or decode an image, then inspect every field.",
+      },
+      {
         href: "tools/network-calc.html",
         label: "NetCalc",
         blurb: "Work out IPv4 subnet details from an address and prefix.",

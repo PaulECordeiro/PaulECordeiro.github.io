@@ -1,0 +1,116 @@
+.scan-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.scan-stage {
+  display: grid;
+  gap: 1rem;
+}
+
+.scan-viewport {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--accent-deep) 35%, transparent);
+  border-radius: var(--radius);
+  background: #0f1c18;
+}
+
+.scan-viewport.is-drop {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.scan-viewport video,
+.scan-viewport canvas,
+.scan-viewport img {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  object-fit: contain;
+  background: #0f1c18;
+}
+
+.scan-viewport video[hidden],
+.scan-viewport canvas[hidden],
+.scan-viewport img[hidden],
+.scan-empty[hidden],
+.scan-camera-field[hidden],
+.scan-results[hidden],
+#scan-error[hidden] {
+  display: none !important;
+}
+
+.scan-empty {
+  margin: 0;
+  max-width: 34ch;
+  padding: 1.5rem;
+  color: #d7efe6;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.scan-controls {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.scan-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.scan-results {
+  margin-top: 1.5rem;
+}
+
+.scan-results h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+#scan-fields-table td:first-child {
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 40%;
+  color: var(--accent-deep);
+}
+
+#scan-fields-table td:last-child {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+#scan-fields-table a {
+  color: var(--accent-deep);
+}
+
+@media (max-width: 640px) {
+  .scan-viewport {
+    min-height: 14rem;
+  }
+
+  #scan-fields-table td:first-child {
+    white-space: normal;
+  }
+
+  .scan-controls .actions .btn,
+  .scan-file {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
