@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gen QR — PEC.FM</title>
+    <meta
+      name="description"
+      content="Generate text, URL, Wi-Fi, contact, and other QR codes in the browser."
+    />
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="gen-qr.css" />
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
+    </header>
+
+    <main class="content content--wide">
+      <header class="panel__header">
+        <h1 class="panel__title">Generate QR Code</h1>
+        <p class="panel__lede">
+          Choose a QR type, fill in its fields, and download the code. Each tab
+          has the inputs that type needs. Nothing is uploaded.
+        </p>
+      </header>
+
+      <div class="gen-tabs" role="tablist" aria-label="QR code type" id="gen-tabs">
+        <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true">Text</button>
+        <button type="button" role="tab" id="tab-url" aria-controls="panel-url" aria-selected="false">URL</button>
+        <button type="button" role="tab" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">Wi-Fi</button>
+        <button type="button" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false">Email</button>
+        <button type="button" role="tab" id="tab-phone" aria-controls="panel-phone" aria-selected="false">Phone</button>
+        <button type="button" role="tab" id="tab-sms" aria-controls="panel-sms" aria-selected="false">SMS</button>
+        <button type="button" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false">Contact</button>
+        <button type="button" role="tab" id="tab-location" aria-controls="panel-location" aria-selected="false">Location</button>
+        <button type="button" role="tab" id="tab-event" aria-controls="panel-event" aria-selected="false">Event</button>
+        <button type="button" role="tab" id="tab-whatsapp" aria-controls="panel-whatsapp" aria-selected="false">WhatsApp</button>
+      </div>
+
+      <div class="gen-grid">
+        <form id="gen-form" class="surface gen-form" autocomplete="off">
+          <section class="gen-panel" role="tabpanel" id="panel-text" aria-labelledby="tab-text">
+            <label class="field" for="text-value">
+              <span class="field__label">Text</span>
+              <textarea id="text-value" rows="6" placeholder="Any text to encode"></textarea>
+            </label>
+            <label class="field" for="caption-text">
+              <span class="field__label">Title</span>
+              <input id="caption-text" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-url" aria-labelledby="tab-url" hidden>
+            <label class="field" for="url-value">
+              <span class="field__label">URL</span>
+              <input id="url-value" type="url" placeholder="https://example.com" spellcheck="false" />
+              <span class="hint">If the scheme is missing, https:// is added.</span>
+            </label>
+            <label class="field" for="caption-url">
+              <span class="field__label">Title</span>
+              <input id="caption-url" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-wifi" aria-labelledby="tab-wifi" hidden>
+            <label class="field" for="wifi-ssid">
+              <span class="field__label">Network name</span>
+              <input id="wifi-ssid" type="text" maxlength="64" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Guest" />
+              <span class="hint">The case-sensitive name devices see in the Wi-Fi list.</span>
+            </label>
+            <div class="field">
+              <div class="field__label" id="wifi-security-label">Security</div>
+              <div class="segment" id="wifi-security" role="radiogroup" aria-labelledby="wifi-security-label">
+                <button type="button" role="radio" aria-checked="true" data-security="WPA">WPA / WPA2</button>
+                <button type="button" role="radio" aria-checked="false" data-security="WEP">WEP</button>
+                <button type="button" role="radio" aria-checked="false" data-security="nopass">Open</button>
+              </div>
+              <p class="hint" id="wifi-security-hint">Use WPA / WPA2 for WPA, WPA2, and WPA3 personal networks.</p>
+            </div>
+            <label class="field" for="wifi-password">
+              <span class="field__label">Password</span>
+              <div class="password-wrap">
+                <input id="wifi-password" type="password" maxlength="64" spellcheck="false" autocomplete="off" placeholder="At least 8 characters" />
+                <button type="button" class="reveal" id="wifi-reveal" aria-pressed="false" aria-controls="wifi-password">Show</button>
+              </div>
+              <span class="hint" id="wifi-pass-hint">8–63 characters, or 64 hexadecimal digits.</span>
+            </label>
+            <label class="check">
+              <input id="wifi-hidden" type="checkbox" />
+              <span>Hidden network<span class="hint" style="display:block;margin:2px 0 0">Turn this on when the name is not broadcast. The code still carries the name.</span></span>
+            </label>
+            <p class="warn" id="wifi-warn" role="status"></p>
+            <label class="field" for="caption-wifi">
+              <span class="field__label">Title</span>
+              <input id="caption-wifi" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Filled from the network name. You can change or clear it. Shown under the QR code and included in the image.</span>
+            </label>
+            <p class="tool-note wifi-share" id="wifi-share">iPhone and Android cameras read this code and offer to join. The password is stored in the image, so share it only with people who should be on your network.</p>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-email" aria-labelledby="tab-email" hidden>
+            <label class="field" for="email-to">
+              <span class="field__label">To</span>
+              <input id="email-to" type="email" placeholder="name@example.com" spellcheck="false" />
+            </label>
+            <label class="field" for="email-subject">
+              <span class="field__label">Subject</span>
+              <input id="email-subject" type="text" />
+            </label>
+            <label class="field" for="email-body">
+              <span class="field__label">Body</span>
+              <textarea id="email-body" rows="4"></textarea>
+            </label>
+            <label class="field" for="caption-email">
+              <span class="field__label">Title</span>
+              <input id="caption-email" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-phone" aria-labelledby="tab-phone" hidden>
+            <label class="field" for="phone-number">
+              <span class="field__label">Phone number</span>
+              <input id="phone-number" type="tel" placeholder="+61 400 000 000" />
+            </label>
+            <label class="field" for="caption-phone">
+              <span class="field__label">Title</span>
+              <input id="caption-phone" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-sms" aria-labelledby="tab-sms" hidden>
+            <label class="field" for="sms-number">
+              <span class="field__label">Phone number</span>
+              <input id="sms-number" type="tel" placeholder="+61 400 000 000" />
+            </label>
+            <label class="field" for="sms-message">
+              <span class="field__label">Message</span>
+              <textarea id="sms-message" rows="4"></textarea>
+            </label>
+            <label class="field" for="caption-sms">
+              <span class="field__label">Title</span>
+              <input id="caption-sms" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-contact" aria-labelledby="tab-contact" hidden>
+            <label class="field" for="contact-name">
+              <span class="field__label">Full name</span>
+              <input id="contact-name" type="text" />
+            </label>
+            <label class="field" for="contact-org">
+              <span class="field__label">Organisation</span>
+              <input id="contact-org" type="text" />
+            </label>
+            <label class="field" for="contact-title">
+              <span class="field__label">Title</span>
+              <input id="contact-title" type="text" />
+            </label>
+            <label class="field" for="contact-phone">
+              <span class="field__label">Phone</span>
+              <input id="contact-phone" type="tel" />
+            </label>
+            <label class="field" for="contact-email">
+              <span class="field__label">Email</span>
+              <input id="contact-email" type="email" spellcheck="false" />
+            </label>
+            <label class="field" for="contact-url">
+              <span class="field__label">Website</span>
+              <input id="contact-url" type="url" spellcheck="false" />
+            </label>
+            <label class="field" for="contact-address">
+              <span class="field__label">Address</span>
+              <textarea id="contact-address" rows="3"></textarea>
+            </label>
+            <label class="field" for="caption-contact">
+              <span class="field__label">Image title</span>
+              <input id="caption-contact" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Filled from the full name. You can change or clear it. Shown under the QR code and included in the image.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-location" aria-labelledby="tab-location" hidden>
+            <label class="field" for="geo-lat">
+              <span class="field__label">Latitude</span>
+              <input id="geo-lat" type="text" inputmode="decimal" placeholder="-33.8688" spellcheck="false" />
+            </label>
+            <label class="field" for="geo-lon">
+              <span class="field__label">Longitude</span>
+              <input id="geo-lon" type="text" inputmode="decimal" placeholder="151.2093" spellcheck="false" />
+            </label>
+            <label class="field" for="geo-query">
+              <span class="field__label">Place name</span>
+              <input id="geo-query" type="text" placeholder="Optional label" />
+            </label>
+            <label class="field" for="caption-location">
+              <span class="field__label">Title</span>
+              <input id="caption-location" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Filled from the place name. You can change or clear it. Shown under the QR code and included in the image.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-event" aria-labelledby="tab-event" hidden>
+            <label class="field" for="event-title">
+              <span class="field__label">Title</span>
+              <input id="event-title" type="text" />
+            </label>
+            <label class="field" for="event-start">
+              <span class="field__label">Starts</span>
+              <input id="event-start" type="datetime-local" />
+            </label>
+            <label class="field" for="event-end">
+              <span class="field__label">Ends</span>
+              <input id="event-end" type="datetime-local" />
+            </label>
+            <label class="field" for="event-location">
+              <span class="field__label">Location</span>
+              <input id="event-location" type="text" />
+            </label>
+            <label class="field" for="event-details">
+              <span class="field__label">Details</span>
+              <textarea id="event-details" rows="3"></textarea>
+            </label>
+            <label class="field" for="caption-event">
+              <span class="field__label">Image title</span>
+              <input id="caption-event" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Filled from the event title. You can change or clear it. Shown under the QR code and included in the image.</span>
+            </label>
+          </section>
+
+          <section class="gen-panel" role="tabpanel" id="panel-whatsapp" aria-labelledby="tab-whatsapp" hidden>
+            <label class="field" for="wa-number">
+              <span class="field__label">Phone number</span>
+              <input id="wa-number" type="tel" placeholder="61400000000" />
+              <span class="hint">Use the country code and digits only. A plus sign is removed.</span>
+            </label>
+            <label class="field" for="wa-message">
+              <span class="field__label">Message</span>
+              <textarea id="wa-message" rows="4"></textarea>
+            </label>
+            <label class="field" for="caption-whatsapp">
+              <span class="field__label">Title</span>
+              <input id="caption-whatsapp" type="text" maxlength="80" placeholder="Optional caption" />
+              <span class="hint">Optional. Shown under the QR code and included in the image. It is not stored in the code.</span>
+            </label>
+          </section>
+
+          <label class="field" for="gen-ecc">
+            <span class="field__label">Error correction</span>
+            <select id="gen-ecc">
+              <option value="L">L · about 7%</option>
+              <option value="M" selected>M · about 15%</option>
+              <option value="Q">Q · about 25%</option>
+              <option value="H">H · about 30%</option>
+            </select>
+          </label>
+
+          <p class="error" id="gen-error" role="alert"></p>
+        </form>
+
+        <section class="surface preview" aria-label="QR code preview">
+          <p class="empty" id="gen-empty">The code appears here once the current tab has enough detail.</p>
+          <canvas id="gen-qr" role="img" aria-label="Generated QR code" hidden></canvas>
+          <p class="netname" id="gen-netname" hidden></p>
+          <p class="meta" id="gen-meta" hidden></p>
+          <p class="payload" id="gen-payload" hidden></p>
+          <div class="actions">
+            <button type="button" class="btn" id="gen-download" disabled>Download PNG</button>
+            <button type="button" class="btn btn--ghost" id="gen-print" hidden disabled>Print</button>
+            <button type="button" class="btn btn--ghost" id="gen-copy" disabled>Copy payload</button>
+          </div>
+        </section>
+      </div>
+
+      <p class="tool-note" id="gen-note">Everything stays in this browser session. The generator runs locally, so the page works without a backend.</p>
+    </main>
+
+    <noscript>
+      <p class="tool-note" style="text-align:center;padding:12px 20px">JavaScript needs to be on. Generation still runs only in your browser.</p>
+    </noscript>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
+
+    <script src="../nav.js"></script>
+    <script src="qrcode-generator.js"></script>
+    <script src="gen-qr.js"></script>
+  </body>
+</html>
