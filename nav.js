@@ -5,14 +5,14 @@
   const catalog = {
     tools: [
       {
-        href: "tools/wifi-qr.html",
-        label: "Wi-Fi QR",
-        blurb: "Turn a network name and password into a scannable join code.",
-      },
-      {
         href: "tools/scan-qr.html",
         label: "ScanQR",
         blurb: "Scan a QR code or decode an image, then inspect every field.",
+      },
+      {
+        href: "tools/gen-qr.html",
+        label: "Gen QR",
+        blurb: "Generate text, URL, Wi-Fi, contact, and other QR codes.",
       },
       {
         href: "tools/network-calc.html",
