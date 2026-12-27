@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Funky QR — PEC.FM</title>
+    <meta
+      name="description"
+      content="Turn a URL and a picture into a scannable artistic QR code in the browser."
+    />
+    <meta name="theme-color" content="#0b0610" />
+    <link rel="icon" href="../PEC_Logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../PEC_Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../chrome.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="funky-qr.css" />
+  </head>
+  <body class="has-site-chrome">
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../index.html" aria-label="pecA home">
+        <img class="brand-logo" src="../PEC_Logo.png" alt="" width="36" height="41" />
+        <span class="brand-name">pecA</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary" data-site-nav>
+        <a href="../index.html">Home</a>
+        <a href="./">Tools</a>
+        <a href="../apps/">Games</a>
+        <a href="../rk/">RK</a>
+      </nav>
+    </header>
+
+    <main class="content content--wide">
+      <header class="panel__header">
+        <h1 class="panel__title">Funky QR</h1>
+        <p class="panel__lede">
+          Encode a URL into a QR code that follows a picture. Short URLs and
+          high-contrast images work best. Nothing is uploaded.
+        </p>
+      </header>
+
+      <p class="tool-status" id="loading">Loading the QR engine…</p>
+
+      <div class="funky-grid">
+        <form id="wasm2" class="surface funky-form" autocomplete="off">
+          <label class="field" for="url">
+            <span class="field__label">URL</span>
+            <input id="url" type="text" spellcheck="false" value="https://example.com" />
+            <span class="hint">Short URLs leave more room for the picture. If the scheme is missing, https:// is added.</span>
+          </label>
+
+          <div class="field">
+            <span class="field__label">Picture</span>
+            <div class="funky-picture">
+              <img id="img-src" alt="Source picture for the QR code" />
+              <label class="btn btn--ghost funky-file">
+                Choose image
+                <input id="upload-input" type="file" accept="image/png,image/jpeg,image/gif" />
+              </label>
+            </div>
+            <span class="hint">PNG, JPEG, or GIF. The file stays in this browser session.</span>
+          </div>
+
+          <div class="funky-place">
+            <div class="field">
+              <span class="field__label">Move picture</span>
+              <div class="funky-nudge" role="group" aria-label="Move picture">
+                <span></span>
+                <button type="button" class="btn btn--ghost funky-nudge__btn" id="up" aria-label="Move picture up">
+                  <img id="arrow-up" alt="" />
+                </button>
+                <span></span>
+                <button type="button" class="btn btn--ghost funky-nudge__btn" id="left" aria-label="Move picture left">
+                  <img id="arrow-left" alt="" />
+                </button>
+                <button type="button" class="btn btn--ghost funky-nudge__btn" id="down" aria-label="Move picture down">
+                  <img id="arrow-down" alt="" />
+                </button>
+                <button type="button" class="btn btn--ghost funky-nudge__btn" id="right" aria-label="Move picture right">
+                  <img id="arrow-right" alt="" />
+                </button>
+              </div>
+            </div>
+
+            <div class="funky-sizes">
+              <div class="field">
+                <span class="field__label">QR size</span>
+                <div class="actions">
+                  <button type="button" class="btn btn--ghost funky-nudge__btn" id="smaller" aria-label="Smaller QR code">
+                    <img id="arrow-smaller" alt="" />
+                  </button>
+                  <button type="button" class="btn btn--ghost funky-nudge__btn" id="bigger" aria-label="Larger QR code">
+                    <img id="arrow-bigger" alt="" />
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field__label">Picture size</span>
+                <div class="actions">
+                  <button type="button" class="btn btn--ghost funky-nudge__btn" id="ismaller" aria-label="Smaller picture">
+                    <img id="arrow-ismaller" alt="" />
+                  </button>
+                  <button type="button" class="btn btn--ghost funky-nudge__btn" id="ibigger" aria-label="Larger picture">
+                    <img id="arrow-ibigger" alt="" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <label class="check">
+            <input id="rand" type="checkbox" />
+            <span>Random pixels</span>
+          </label>
+          <label class="check">
+            <input id="data" type="checkbox" />
+            <span>Data pixels only</span>
+          </label>
+          <label class="check">
+            <input id="dither" type="checkbox" />
+            <span>Dither</span>
+          </label>
+          <label class="check">
+            <input id="control" type="checkbox" />
+            <span>Show controllable pixels</span>
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn" id="redraw">Redraw</button>
+            <button type="button" class="btn btn--ghost" id="rotate">Rotate</button>
+          </div>
+        </form>
+
+        <section class="surface preview" aria-label="Funky QR preview">
+          <p class="empty" id="funky-empty">The code appears here once the engine has loaded.</p>
+          <div id="wasm1">
+            <img id="img-output" alt="Generated Funky QR code" />
+          </div>
+          <p class="error" id="err-output" role="alert"></p>
+          <div class="actions">
+            <a class="btn" id="img-download" download="funky-qr.png" href="">Download PNG</a>
+          </div>
+        </section>
+      </div>
+
+      <p class="tool-note">
+        Everything stays in this browser session. The generator runs locally, so
+        the page works without a backend. Artistic codes can be harder to scan,
+        so try the downloaded image before you share it.
+      </p>
+    </main>
+
+    <noscript>
+      <p class="tool-note" style="text-align:center;padding:12px 20px">JavaScript needs to be on. Generation still runs only in your browser.</p>
+    </noscript>
+
+    <footer class="footer">
+      <p>PEC.FM · broadcasting from GitHub Pages</p>
+      <p><a href="../index.html">Home</a> · <a href="./">Tools</a> · <a href="../apps/">Games</a></p>
+    </footer>
+
+    <script src="../nav.js"></script>
+    <script src="wasm_exec.js"></script>
+    <script src="funky-qr.js"></script>
+  </body>
+</html>

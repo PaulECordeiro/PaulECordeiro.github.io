@@ -15,6 +15,11 @@
         blurb: "Generate text, URL, Wi-Fi, contact, and other QR codes.",
       },
       {
+        href: "tools/funky-qr.html",
+        label: "Funky QR",
+        blurb: "Turn a URL and a picture into a scannable artistic QR code.",
+      },
+      {
         href: "tools/network-calc.html",
         label: "NetCalc",
         blurb: "Work out IPv4 subnet details from an address and prefix.",
